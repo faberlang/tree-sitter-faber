@@ -334,10 +334,11 @@ def main() -> int:
 
     write_outputs(vocab)
     pending = sum(1 for row in rows if row.capture_pending)
+    planned = sum(1 for row in rows if row.status == "planned")
     print(f"upstream inputs: {describe_source(source)}")
     print(
         f"grammar.jsonl: {len(rows)} rows "
-        f"({len(rows) - pending} live, {pending} capture-pending), validated"
+        f"({len(rows) - pending - planned} live, {pending} capture-pending, {planned} planned), validated"
     )
     print("generated grammar.js, highlight queries, and scripta/vocabulary.json")
     for bucket, words in vocab.items():

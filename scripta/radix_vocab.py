@@ -511,13 +511,12 @@ HIGHLIGHT_LOCALES = ("la", "en")
 # lives on the canonical name, not the alias), so a missing pack row is expected.
 PACK_ROW_EXEMPT_KEYWORDS = {"conversion", "nihil"}
 
-# Keywords a locale deliberately has no spelling for: the glued English async
-# words were retired (en writes `async generator`, `let T x ↢ e`, `main async`),
-# so the en pack carries no row for their Latin canonicals. The words stay
-# keywords through the la pack, which still spells them.
-PACK_LOCALE_ABSENT_KEYWORDS = {
-    "en": {"fient", "figendum", "incipiet", "reddet", "variandum"},
-}
+# Keywords a locale deliberately has no spelling for. Empty at the 1.35 pin:
+# the retired glued-async canonicals (fient, figendum, incipiet, reddet,
+# variandum) no longer exist in the registry at all, so there is nothing to
+# exempt. Keep the mechanism: add a canonical here when a registry keyword
+# deliberately lacks a pack row in one locale.
+PACK_LOCALE_ABSENT_KEYWORDS: dict[str, set[str]] = {}
 
 # Builtin-type spellings that are the same in every locale (no [types] row):
 # the numeric/bits width sugar surface of radix_types::numeric_width (bare and

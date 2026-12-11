@@ -208,9 +208,7 @@ The highlight contract's oracle — the binary that lexes the same fixtures with
 the real compiler's lexer — is a **public release build**, not a local cargo
 build. `scripta/faber_release.py`:
 
-- pins the release tag once (`PINNED_RELEASE_TAG`, currently `faber-v1.24.0`),
-  chosen to be contemporaneous with `PINNED_FABER_SHA` so the binary's lexer
-  and the generated grammar see the same vocabulary;
+- pins the release tag once (`PINNED_RELEASE_TAG`, currently `faber-v1.35.0`);
 - downloads the right tarball for the host platform at run time from the
   public release archive (unauthenticated; `aarch64-apple-darwin` and
   `x86_64-unknown-linux-gnu` are published);
@@ -219,8 +217,26 @@ build. `scripta/faber_release.py`:
 - caches the extracted `bin/faber` under `.faber-bin/<tag>/<triple>/`
   (gitignored; `$FABER_BIN_CACHE` relocates it), reusing a verified cache.
 
+**The two pins move together.** `PINNED_RELEASE_TAG` and `PINNED_FABER_SHA`
+must always name contemporaneous states of the language — ideally the export
+commit from the release's own minute (the current pair:
+`faber-v1.35.0` + `faberlang/faber@9d71181be98b8bc0e29684611c9721f9c429c18e`).
+The contract compares the pinned binary's lexer against the grammar generated
+from the pinned export, so advancing one pin alone proves the grammar against
+a language that no longer exists. Advancing either pin means regenerating,
+re-verifying every fixture, and committing the new pin together with the
+regenerated artifacts.
+
+The oracle command is **`faber debug lex`** (plus `debug parse`, `debug hir`,
+…): the top-level `lex` command was removed after 1.24 and lives on only under
+`faber debug`, emitting the same JSON token document the contract parses.
+Note that token kind spellings drift between releases (1.35 reports `√` as
+`RadicalSqrt`, not an operator); `normalize_radix_kind` in
+`check_highlight_contract.py` is where the oracle's kinds are reconciled with
+the generated grammar's leaves, and it must be re-verified on every pin move.
+
 Every contract invocation of the oracle runs in its own process group with a
-hard timeout (`FABER_LEX_TIMEOUT`, 15s by default): a hung `lex` — some
+hard timeout (`FABER_LEX_TIMEOUT`, 15s by default): a hung `debug lex` — some
 compiler checks hang on pathological inputs — is killed with its whole process
 group and the check fails with a clear message instead of hanging CI.
 
@@ -228,13 +244,18 @@ The binary resolution order is `--faber-bin` / `$FABER_BIN` (explicit binary),
 then a `$RADIX_ROOT`/`--radix-root` checkout build, then the pinned release.
 None of the overrides are required on a clean clone.
 
-Advancing the release pin (usually together with the grammar pin):
+Advancing the release pin (always together with the grammar pin, per the rule
+above):
 
-1. Change `PINNED_RELEASE_TAG` in `scripta/faber_release.py` (the cache is
-   per-tag, so no cache clearing is needed).
-2. `npm run fetch:oracle && npm test` — every fixture must pass the contract
-   against the new binary; then commit the new tag together with any
-   regenerated artifacts.
+1. Change `PINNED_RELEASE_TAG` in `scripta/faber_release.py` and
+   `PINNED_FABER_SHA` in `scripta/radix_vocab.py` to the new contemporaneous
+   pair (the caches are per-tag/per-SHA, so no cache clearing is needed).
+2. `env -u RADIX_ROOT ./scripta/regenerate` — re-derive the corpus sample list
+   if the pinned corpus changed, and re-verify `normalize_radix_kind` against
+   the new release's token kinds.
+3. `npm run fetch:oracle && npm test && npm run test:parse` — every fixture
+   must pass the contract and parse cleanly against the new binary; then
+   commit the new pins together with the regenerated artifacts.
 
 ### Upstream grammar coverage inventory
 
@@ -460,12 +481,15 @@ cannot tokenize fails visibly even when the contract fixtures avoid it.
 first 25 sorted `corpus/*.fab` files of the pinned public export, fetched
 through the same pin cache; `FABER_CORPUS_ROOT`/`$RADIX_ROOT` still override).
 It is broader optional validation before expanding the default gate, and it is
-**not green today**: `format/width-10/protected-spans.fab` (regex literals —
-the grammar has no regex token, so `/ab+c/` decomposes into operators) and
-`format/legacy-header-sections.fab` (legacy header-section syntax) lex
-differently on the two sides of the contract. Those need the upstream
-vocabulary/grammar sync slice, not a local fix; they are exactly the kind of
-finding the audit exists to surface.
+**not green today** (19 of 25 files pass at the 1.35 pin). The failures are
+upstream-sync findings, not local bugs: `format/imaginary.fab` (the imaginary
+literal suffix is a new 1.35 lexical surface the grammar does not tokenize
+yet), `format/en-blank-lines.fab` (a numeric-literal tokenization difference),
+`format/keyword-ex-objectum.fab` and the three `format/modifier-*.fab` files
+and `format/legacy-header-sections.fab` (operator/section structures the
+grammar splits differently than the 1.35 lexer). Those need the upstream
+vocabulary/grammar sync slices (#9–#11 and successors), not a local fix; they
+are exactly the kind of finding the audit exists to surface.
 
 ---
 
