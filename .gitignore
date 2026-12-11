@@ -4,3 +4,5 @@ __pycache__/
 grammars/faber/
 *.wasm
 .DS_Store
+# Pinned upstream input cache (derived data, safe to delete)
+.faber-pin/
