@@ -268,8 +268,11 @@ the generator:
   `grammar.js`. A `generated` claim is proven by membership in
   `LOWERED_RULE_IDS` in `scripta/generate_grammar.py`; the check fails on
   either side of that match (marked generated but not lowered, or lowered but
-  not marked). The set is empty today: the syntax shape is hand-owned and no
-  upstream production is lowered yet.
+  not marked). Today the set holds the **declaration slice** (issue #9, 54
+  rows): bindings, function/kernel/entry heads and their scaffolding
+  (parameters, generics, modifiers, return clauses, block bodies), genus
+  declarations with fields, and the whole import family. See
+  [Lowered declaration rules](#lowered-declaration-rules).
 - **`editor-owned`** — deliberately not lowered from upstream: recovery
   behaviour, lexical gaps, ambiguity resolution, or highlighting-only
   structure the editor grammar owns by hand (the frontmatter/sidecar metadata
@@ -289,6 +292,52 @@ longer exists upstream, an editor-owned row lacks its reason or references a
 missing fixture, or a `generated` claim does not match the generator's
 lowering set. `npm run check:inventory` prints per-disposition counts and the
 rows assigned to each scheduled slice.
+
+### Lowered declaration rules
+
+Issue #9 wires the covered declaration families into the grammar: every
+`generated` rule's body is **derived by code** from the pinned production
+(`parse_rhs` + the emitter in `scripta/generate_grammar.py`); no production
+text is hand-copied. The design, reused by the #10/#11 slices:
+
+- **Token parity by construction.** Every quoted keyword emits as
+  `alias(<spelling>, $.<bucket>)` for the canonical plus its locale-pack
+  surfaces, so `let`/`sit`/`mut`/`varia` open the same structure and every
+  token node keeps exactly the kind the flat stream produces — highlight
+  captures cannot move, whichever parse wins.
+- **Declared mappings, never inlined.** Editor-owned upstream rows resolve
+  through `EDITOR_ROW_SYMBOLS` (lexical terminals to the editor's own token
+  rules; the annotation family to the abstract annotation rule). Pending
+  upstream rows resolve through `PENDING_ROW_STANDINS` to token-level stand-in
+  rules (`_expr_soup`, `_statement_body`, `_pattern_soup`, `_word`) that are
+  capture-compatible with the flat recovery stream; the owning slice replaces
+  the mapping entry when it lowers the row.
+- **Deterministic layering over the flat stream.** Declaration roots carry
+  `prec.dynamic` (containers above leaf bindings), so an error-free
+  structural reading always outranks leftover flat fragments, while torn
+  states keep parsing through the editor-owned flat stream without new
+  `ERROR` nodes. GLR conflict sets are declared per unresolved state.
+- **Two documented adjustments.** (1) *Newline separation*: the compiler
+  treats newlines as trivia, the editor stream carries real newline tokens,
+  so repetitions of line-local items lower newline-tolerantly — except
+  leading `annotation*`, which stays line-local to leave the hand-owned
+  annotation family's boundaries untouched. (2) *Nullability*: tree-sitter
+  forbids empty-matching rules, so nullable productions (`param_list`,
+  `entry_header`) are inlined at their reference sites.
+- **Tests.** `npm run test:vocab` also runs `scripta/test_lowering.py`: the
+  rhs parser, the declared mappings, the byte-exact reproduction of the
+  committed `grammar.js` from the pinned rows, and the mutation demo —
+  editing one production in a copy of the pinned JSONL changes the generated
+  rule, while the unmutated input reproduces the committed output
+  byte-for-byte.
+
+Known structural limits (highlighting is unaffected — the flat recovery
+stream keeps every token kind): union/generic type spellings after a binding
+name (`f32 ∪ none`, `list<Point>`) fall back to the flat stream because the
+type family is still pending, and cross-line `@ annotation` + `functio` pairs
+resolve through the flat stream because leading `annotation*` stays
+line-local (see above). `npm test` proves the contract against the pinned
+1.35.0 lexer for all fixtures.
 
 ---
 

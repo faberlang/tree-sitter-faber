@@ -39,18 +39,18 @@
   value: (number) @number)
 
 (annotation_arguments
-  (annotation_modifier) @property
-  (string) @string
-  (ascii_string) @string
-  (backtick_string) @string
-  (guillemet_string) @string
-  (octeti_string) @string
-  (identifier) @variable
-  (annotation_value_type) @type.builtin
-  (keyword_declaration) @keyword
-  (keyword_other) @keyword
-  (boolean) @boolean
-  (number) @number)
+  (annotation_argument (annotation_modifier) @property)
+  (annotation_argument (string) @string)
+  (annotation_argument (ascii_string) @string)
+  (annotation_argument (backtick_string) @string)
+  (annotation_argument (guillemet_string) @string)
+  (annotation_argument (octeti_string) @string)
+  (annotation_argument (identifier) @variable)
+  (annotation_argument (annotation_value_type) @type.builtin)
+  (annotation_argument (keyword_declaration) @keyword)
+  (annotation_argument (keyword_other) @keyword)
+  (annotation_argument (boolean) @boolean)
+  (annotation_argument (number) @number))
 
 (keyword_control) @keyword
 (keyword_declaration) @keyword

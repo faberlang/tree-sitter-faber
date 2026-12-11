@@ -7,7 +7,7 @@
     "generate": "python3 scripta/generate_grammar.py && python3 scripta/generate_textmate.py && npx --yes tree-sitter-cli@0.24.7 generate",
     "test": "python3 scripta/check_highlight_contract.py",
     "test:corpus-derived": "python3 scripta/check_highlight_contract.py --file fixtures/corpus-derived.fab",
-    "test:vocab": "python3 scripta/test_radix_vocab.py",
+    "test:vocab": "python3 scripta/test_radix_vocab.py && python3 scripta/test_lowering.py",
     "test:parse": "python3 scripta/check_parse_fixtures.py",
     "audit:corpus": "python3 scripta/check_highlight_contract.py --corpus --limit 25",
     "check:queries": "python3 scripta/check_query_copies.py",

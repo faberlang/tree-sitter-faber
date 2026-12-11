@@ -489,9 +489,19 @@ def run_tree_sitter_leaves(
         "braced_annotation",
         "annotation_field",
         "annotation_arguments",
+        "annotation_argument",
         "annotation_name",
         "member_access",
     }
+    # The lowered declaration rules (scripta/generate_grammar.py) are
+    # structural wrappers around the same token leaves; descend into them so
+    # the leaf-kind comparison stays token-for-token against the radix lexer.
+    try:
+        import generate_grammar
+
+        skip = set(skip) | set(generate_grammar.LOWERED_RULE_IDS)
+    except ImportError:
+        pass
 
     for element in root.iter():
         kind = element.tag
