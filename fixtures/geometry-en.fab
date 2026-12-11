@@ -1,0 +1,102 @@
++++
+locale = "en"
++++
+# English geometry highlight fixture (locale = "en"): type-first declarations,
+# an @ annotation, record literals, field access, and the Unicode operators
+# geometry code leans on (←, →, ⇇, ↤, ≡, ≢, ≺, ≻, ∈, ‥, ÷, ∪, ⊥, ∴).
+# Derived from radix/corpus concept/membrum/membrum.fab (locale en).
+
+import from "norma:console"
+
+const f32 grid_step = 4.0
+
+@ public
+class Point {
+    mut f32 x
+    mut f32 y
+}
+
+@ public
+class Segment {
+    mut Point a
+    mut Point b
+}
+
+fn length_sq(Segment s) → f32 {
+    let f32 dx ← s.b.x - s.a.x
+    let f32 dy ← s.b.y - s.a.y
+    return dx * dx + dy * dy
+}
+
+fn mid_x(Segment s) → f32 {
+    return (s.a.x + s.b.x) ÷ 2.0
+}
+
+fn same_x(Point p, Point q) → bool {
+    return p.x ≡ q.x
+}
+
+@ public
+fn shorter(Segment s, Segment t) → bool {
+    return length_sq(s) ≺ length_sq(t)
+}
+
+fn within(Segment s, f32 tol) → bool {
+    return tol ≻ length_sq(s)
+}
+
+fn grid_index(Point p) → int {
+    let int ix ↤ p.x via floor ⊥ 0
+    return ix
+}
+
+fn scale(Point p, f32 k) → Point {
+    return Point { x ← p.x * k, y ← p.y * k }
+}
+
+@ unstable "outline only: normal form is not implemented yet"
+fn unit(Point p) → Point
+
+fn leftmost_beyond(Segment s, f32 limit) → f32 ∪ none {
+    if s.a.x ≻ limit {
+        return s.a.x
+    }
+    return null
+}
+
+fn tag(Point p) → string {
+    return "§"(p.x)
+}
+
+fn report(Segment s) → void {
+    console.out ⇇ "§\n"(tag(s.a))
+    console.out ⇇ "§\n"(length_sq(s))
+}
+
+main {
+    let Point origin ← Point { x = 0.0, y = 0.0 }
+    let Point corner ← Point { x = 3.0, y = 4.0 }
+    let Segment edge ← Segment { a ← origin, b ← corner }
+    report(edge)
+    console.out ⇇ "§\n"(mid_x(edge))
+    let bool aligned ← same_x(origin, corner)
+    let bool small ← within(edge, 6.0)
+    let bool distinct ← origin.x ≢ corner.x
+    let bool inside ← corner.x ∈ [0.0, 3.0, 6.0]
+    let bool on_grid ← grid_index(origin) ≡ 0 and grid_step ≻ 0.0
+    console.out ⇇ "§\n"(aligned and small and distinct and inside and on_grid)
+    let f32 ∪ none beyond ← leftmost_beyond(edge, 1.0)
+    console.out ⇇ "§\n"(beyond coalesce 0.0)
+    let list<Point> pts ← [origin, corner]
+    let list<Point> first_pair ← pts[0 ‥ 1]
+    let list<Point> scaled ← pts.map(Point p ∴ scale(p, 2.0))
+    console.out ⇇ "§\n"(scaled.length())
+    for exclusive 2 let i {
+        console.out ⇇ "§\n"(grid_index(pts[i]))
+    }
+    if distinct and inside {
+        console.out ⇇ "§\n"(scale(corner, 0.5))
+    } else {
+        console.out ⇇ "§\n"(origin)
+    }
+}
