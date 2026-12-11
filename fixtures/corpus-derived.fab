@@ -7,21 +7,23 @@ version = "0.1.0+build42"
 locale = "la"
 +++
 
-# Derived from examples/corpus/abstractus/abstractus.fab.
-importa ex "norma:solum" privata solum
-importa ex "norma:json" publica json
+# Derived from corpus reference exemplars (genus fields, imports, adfirma).
+# 1.35: imports do not take visibility words and bind through sit; run-time
+# bindings are sit/varia; min/max infix glyphs are ⊔/⊓ (⤒/⤓ are retired).
+importa ex "norma:fs" sit charta
+importa ex "norma:text" sit chorda
 
-abstractus genus Figura {
-    textus nomen
+genus Figura {
+    varia textus nomen
 
-    functio titulus() → textus {
+    functio caput() → textus {
         redde "§"(ego.nomen)
     }
 }
 
 genus Circulus {
-    textus nomen
-    numerus radius = 1
+    varia textus nomen
+    varia numerus radius
 
     functio area() → numerus {
         redde ego.radius * ego.radius
@@ -35,32 +37,35 @@ genus Circulus {
     brevis = "v",
     longum = "verbose",
     typus = bivalens,
-    descriptio = "Verbose mode",
+    descriptio = "Verbose mode"
 }
 incipit argumenta args {
-    fixum _ nothing ← nihil
+    sit _ nothing ← nulla
 }
 
 # Derived from examples/corpus/adfirma/adfirma.fab.
 incipit {
-    fixum _ x ← 10
+    sit _ x ← 10
 
     # Indented comments must remain line comments.
-    adfirma x > 0
-    adfirma x ≡ 10 secus "x decem esse debet"
+    adfirma x ≻ 0
+    adfirma x ≡ 10 mori "x decem esse debet"
 
-    fixum _ nomen ← "Marcus"
-    adfirma nomen ≢ "" secus "nomen vacuum non sit"
+    sit _ appellatio ← "Marcus"
+    adfirma appellatio ≢ "" mori "nomen vacuum non sit"
 
-    fixum _ viget ← verum
-    adfirma viget ≡ verum secus "vigere debet"
+    sit _ viget ← verum
+    adfirma viget ≡ verum mori "vigere debet"
 
     # Equality ladder admissions must remain real operator leaves, not ERROR nodes.
-    fixum _ promoted ← x ≅ y
-    fixum _ promoted_not ← x ≇ y
-    fixum _ strict_not ← x ≢ y
+    sit _ y ← 2
+    sit _ promoted ← x ≅ y
+    sit _ promoted_not ← x ≇ y
+    sit _ strict_not ← x ≢ y
 
     # Min/max infix glyphs must remain real operator leaves, not ERROR nodes.
-    fixum _ max_glyph ← a ⤒ b
-    fixum _ min_glyph ← a ⤓ b
+    sit _ a ← 1
+    sit _ b ← 2
+    sit _ max_glyph ← a ⊔ b
+    sit _ min_glyph ← a ⊓ b
 }

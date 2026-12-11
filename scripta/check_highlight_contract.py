@@ -217,6 +217,10 @@ def normalize_radix_kind(raw: str) -> tuple[str, str | None]:
         return "octeti_string", None
     if raw.startswith("LineComment("):
         return "line_comment", None
+    if raw.startswith("RetiredGlyph"):
+        # 1.35 scans retired glyphs (`≤ ≥ ⤒ ⤓ ᵀ · ≠`) only to emit a
+        # retirement diagnostic; the generated grammar does not tokenize them.
+        return "ignore", None
 
     base = raw.split("(", 1)[0]
     if base in IGNORE_RADIX_KINDS:
@@ -274,6 +278,33 @@ def normalize_radix_kind(raw: str) -> tuple[str, str | None]:
         "Check",
         "Ballot",
         "Pilcrow",
+        # 1.35 scan surface (probe of `faber debug lex` over every glyph in
+        # SCAN_GLYPH_LITERALS): quantifiers, set ordering/comparison, radical
+        # and rounding brackets, coalesce, negation, shaped conversion.
+        "Coalesce",
+        "ForAll",
+        "Exists",
+        "Pi",
+        "Sigma",
+        "Subset",
+        "Supset",
+        "SubsetEq",
+        "SupsetEq",
+        "SquareBelow",
+        "SquareAbove",
+        "SquareBelowEq",
+        "SquareAboveEq",
+        "Satisfies",
+        "NotSatisfies",
+        "LogicalNot",
+        "SinkInto",
+        "RadicalSqrt",
+        "RadicalCbrt",
+        "RadicalFourth",
+        "CeilOpen",
+        "CeilClose",
+        "FloorOpen",
+        "FloorClose",
     } or base.startswith(
         ("Eq", "Lt", "Gt", "Bang", "Question", "Bitwise", "Post", "Arrow", "Exit", "Assign", "Cup", "Conversio", "Verte", "Approx", "Fuzzy")
     ):
@@ -352,13 +383,16 @@ def kill_process_group(proc: subprocess.Popen) -> None:
 def run_radix_lex(radix_bin: Path, body: str) -> list[Leaf]:
     """Lex `body` with the oracle binary under a hard timeout.
 
-    The binary runs in its own process group so a hung `lex` (some compiler
-    checks hang on pathological inputs) cannot hang CI: on timeout the whole
-    group is SIGKILLed and the check fails with a clear message.
+    The oracle command is `faber debug lex` (the top-level `lex` command was
+    removed after 1.24; it lives on under `faber debug`, same JSON document
+    shape). The binary runs in its own process group so a hung dump (some
+    compiler checks hang on pathological inputs) cannot hang CI: on timeout
+    the whole group is SIGKILLed and the check fails with a clear message.
     """
     timeout = lex_timeout_seconds()
+    command = [str(radix_bin), "debug", "lex", "-"]
     proc = subprocess.Popen(
-        [str(radix_bin), "lex", "-"],
+        command,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -371,19 +405,17 @@ def run_radix_lex(radix_bin: Path, body: str) -> list[Leaf]:
         kill_process_group(proc)
         proc.communicate()
         raise RuntimeError(
-            f"{radix_bin.name} lex did not finish within {timeout:g}s; "
+            f"{radix_bin.name} debug lex did not finish within {timeout:g}s; "
             "its process group was killed because a hung lexer must not hang CI "
             "(adjust with FABER_LEX_TIMEOUT)"
         )
     if proc.returncode != 0:
-        raise subprocess.CalledProcessError(
-            proc.returncode, [str(radix_bin), "lex", "-"], output=stdout, stderr=stderr
-        )
+        raise subprocess.CalledProcessError(proc.returncode, command, output=stdout, stderr=stderr)
     try:
         payload = json.loads(stdout)
     except json.JSONDecodeError as err:
         raise RuntimeError(
-            f"{radix_bin.name} lex produced invalid JSON: {err}"
+            f"{radix_bin.name} debug lex produced invalid JSON: {err}"
         ) from err
 
     tokens = [
@@ -769,7 +801,7 @@ def check_textmate_annotation_scopes() -> list[str]:
     expected = [
         ("@ json", "@", "keyword.operator.faber"),
         ("@ json", "json", "entity.other.attribute-name.faber"),
-        ("@ vertex", "vertex", "entity.other.attribute-name.faber"),
+        ("@ nondum", "nondum", "entity.other.attribute-name.faber"),
         ("@ privata", "privata", "entity.other.attribute-name.faber"),
         ('    @ json { nomen = "wire" }', "json", "entity.other.attribute-name.faber"),
         ('    @ json { nomen = "wire" }', "nomen", "variable.parameter.faber"),
@@ -860,12 +892,11 @@ LOCALE_FIXTURE_EXPECTATIONS = {
     "async-channel-device.fab": {
         "fiet": "keyword_other",
         "fiunt": "keyword_other",
-        "fient": "keyword_other",
-        "figendum": "keyword_other",
-        "variandum": "keyword_other",
-        "reddet": "keyword_other",
-        "tacebit": "keyword_other",
-        "incipiet": "keyword_control",
+        "exspecta": "keyword_other",
+        "cede": "keyword_other",
+        "sit": "keyword_declaration",
+        "varia": "keyword_declaration",
+        "incipit": "keyword_control",
         "machina": "keyword_other",
         "idonea": "keyword_other",
         "gregatim": "keyword_other",
@@ -962,12 +993,15 @@ LOCALE_FIXTURE_EXPECTATIONS = {
 }
 
 # (fixture, member word): the word after `.` must stay a plain identifier even
-# when it is a type spelling in that locale (`.set` in en, `.valor` in la).
+# when it is a type spelling in that locale. 1.35 reader-localizes method
+# names (en `.map` is la `.mappata`, from the pack's [intrinsics] table), so
+# the la fixture pins those localized members; `.set`/`.valor` members no
+# longer exist upstream.
 LOCALE_MEMBER_EXPECTATIONS = {
     "async-channel-device.fab": (),
     "async-channel-device-en.fab": (),
-    "locale-en.fab": ("map", "set"),
-    "locale-la.fab": ("map", "valor"),
+    "locale-en.fab": ("map",),
+    "locale-la.fab": ("mappata", "accipe"),
     "geometry-en.fab": ("map",),
     "geometry-la.fab": (),
     "live-edit-en.fab": (),

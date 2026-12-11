@@ -1,9 +1,10 @@
 +++
 locale = "la"
 +++
-# Settled async, channel and device surface (Latin). Snippets derive from
-# radix corpus/reference/keyword/{fient,reddet,machina} and
-# corpus/behavior/figendum/accepts-nested-await-binding-in-conditional-block.
+# Settled async, channel and device surface (Latin). Rewritten to the 1.35
+# surface: posture words follow the signature (`fiet`/`fiunt`), awaited
+# bindings are `sit`/`varia … ↢`, awaits spell `exspecta`, yields `cede`,
+# the handler annotation is `@ responsum`, and `ad` is the call keyword.
 functio fetch(numerus n) fiet → numerus {
     redde n * 2
 }
@@ -11,12 +12,6 @@ functio fetch(numerus n) fiet → numerus {
 # Posture order: `fiet` then `fiunt` composes as async-then-stream.
 functio responde() fiet → numerus {
     redde 1
-}
-
-functio stream() fient → numerus {
-    figendum numerus first ← responde()
-    cede first
-    cede 2
 }
 
 functio fluit(numerus n) fiet fiunt → numerus {
@@ -28,38 +23,37 @@ functio interior() fiet → numerus {
 }
 
 functio exterior() fiet → numerus {
-    reddet interior()
+    redde exspecta interior()
 }
 
 # Nested await: bindings inside conditional blocks; the initializer is a full
 # expression whose multiplicative operand groups first.
 functio caller(bivalens flag) fiet → numerus {
     si flag {
-        figendum numerus a ← fetch(1)
+        sit numerus a ↢ fetch(1)
         si a ≻ 0 {
-            variandum numerus b ← fetch(a + 2 * 3)
-            tacebit fetch(b)
-            reddet fetch(b)
+            varia numerus b ↢ fetch(a + 2 * 3)
+            exspecta fetch(b)
         }
     }
     redde 0
 }
 
-# Handler identity: `@ ad` names the route the handler serves.
-@ ad 'numeri:bis'
+# Handler identity: `@ responsum` names the route the handler serves.
+@ responsum 'numeri:bis'
 functio bis(numerus n) → numerus {
     redde n * 2
 }
 
-# Channel spelling: `sermo` is the conversation type.
-incipiet {
+# Channel spelling: `sermo` is the conversation type; `ad` is the call.
+incipit {
     varia tabula<numerus, sermo> piscina ← vacua
     sit sermo longus ← ad 'numeri:bis' (5)
-    figendum numerus v ← exterior()
+    sit numerus v ↢ exterior()
     sit numerus w ↢ fetch(3)
     nota v
     nota w
-    itera ex stream() sit n {
+    itera ex fluit(2) sit n {
         nota n
     }
 }

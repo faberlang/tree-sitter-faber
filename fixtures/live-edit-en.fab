@@ -8,7 +8,7 @@ locale = "en"
 # highlighting alive on each state without crashing the contract check.
 
 # state: partial identifier after `let`
-let Po
+let Poi
 
 # state: incomplete type-first declaration, no initializer yet
 let Point mid

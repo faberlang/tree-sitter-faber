@@ -5,6 +5,8 @@ locale = "en"
 # spellings come from radix/locale/en/pack.toml. Derived from radix/corpus
 # functio/functio.fab and cape/cape.fab.
 
+const string version = "0.1.0"
+
 fn greet(string name) → void {
     print name
 }
@@ -23,8 +25,8 @@ fn describe(int n) → string {
 
 main {
     greet("Hello!")
-    const string label ← describe(double(21))
-    print label
+    let string greeting ← describe(double(21))
+    print greeting
     mut int attempt ← 0
     do {
         attempt ← attempt + 1
@@ -33,9 +35,9 @@ main {
     catch err {
         print "caught"
     }
-    const bool flag ← true
-    const int ∪ none missing ← null
-    const bool inside ← 2 ∈ [1, 2, 3]
-    const bool outside ← 5 ∉ [1, 2, 3]
-    const int items ← [1, 2, 3].map(int x ∴ x * 2).set
+    let bool flag ← true
+    let int ∪ none missing ← null
+    let bool inside ← 2 ∈ [1, 2, 3]
+    let bool outside ← 5 ∉ [1, 2, 3]
+    let int items ← [1, 2, 3].map(int x ∴ x * 2)[0]
 }

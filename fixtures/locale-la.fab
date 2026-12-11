@@ -4,6 +4,8 @@ locale = "la"
 # Latin reader surface (locale = "la"): the canonical registry spellings.
 # Derived from radix/corpus functio/functio.fab and cape/cape.fab.
 
+fixum textus versio = "0.1.0"
+
 functio saluta(textus nomen) → vacuum {
     nota nomen
 }
@@ -22,8 +24,8 @@ functio describe(numerus n) → textus {
 
 incipit {
     saluta("Salve!")
-    fixum textus titulus ← describe(duplica(21))
-    nota titulus
+    sit textus salutatio ← describe(duplica(21))
+    nota salutatio
     varia numerus conatus ← 0
     fac {
         conatus ← conatus + 1
@@ -32,7 +34,8 @@ incipit {
     cape err {
         nota "caught"
     }
-    fixum bivalens signum ← verum
-    fixum numerus ∪ nihil lacuna ← nulla
-    fixum numerus res ← [1, 2, 3].map(numerus x ∴ x * 2).valor
+    sit bivalens signum ← verum
+    sit numerus ∪ nihil lacuna ← nulla
+    sit lista<numerus> transacta ← [1, 2, 3].mappata(numerus x ∴ x * 2)
+    sit numerus ∪ nihil res ← transacta.accipe(0)
 }

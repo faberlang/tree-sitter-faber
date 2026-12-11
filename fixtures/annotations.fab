@@ -2,13 +2,17 @@
 locale = "la"
 +++
 @ json
-@ vertex
 @ privata
+@ nondum
 genus Record {
     @ json { nomen = "wire" }
-    textus id
+    varia textus caput
 }
+
 
 @ cli "demo"
 @ versio "0.1.0"
 @ optio verbose longum "verbose" typus bivalens descriptio "Verbose output"
+incipit argumenta args {
+    nota args
+}

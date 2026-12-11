@@ -5,11 +5,11 @@ Downloads the release tarball for the host platform from the public
 published `.sha256` sidecar, and extracts only the `bin/faber` entry into a
 gitignored cache. An unverified download is never executed.
 
-The release tag is pinned once, here (`PINNED_RELEASE_TAG`), and must stay
-contemporaneous with `PINNED_FABER_SHA` in `radix_vocab.py`: the highlight
-contract compares this binary's `lex` output against the grammar generated
-from that pinned export commit, so advancing one pin means regenerating
-against the other and re-verifying the fixtures.
+The release tag is pinned once, here (`PINNED_RELEASE_TAG`), and must move
+together with `PINNED_FABER_SHA` in `radix_vocab.py`: the two pins must name
+contemporaneous states of the language (the release's own export commit), and
+the contract oracle command is `faber debug lex` (the top-level `lex` command
+was removed after 1.24; it lives on under `faber debug`).
 """
 
 from __future__ import annotations
@@ -28,10 +28,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# The oracle ships in the public release archive. One explicit tag; advance it
-# together with the grammar pin (see the README maintainer section).
+# The oracle ships in the public release archive. One explicit tag; it must
+# move together with the export pin (see the README maintainer section).
 RELEASE_REPO = "faberlang/releases"
-PINNED_RELEASE_TAG = "faber-v1.24.0"
+PINNED_RELEASE_TAG = "faber-v1.35.0"
 
 # Release assets published per tag (see `gh release view <tag>`). Platforms
 # without a published asset fail loudly instead of guessing.

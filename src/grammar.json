@@ -196,6 +196,10 @@
         },
         {
           "type": "STRING",
+          "value": "faber"
+        },
+        {
+          "type": "STRING",
           "value": "futura"
         },
         {
@@ -355,7 +359,43 @@
       "members": [
         {
           "type": "STRING",
+          "value": "any"
+        },
+        {
+          "type": "STRING",
           "value": "ascii"
+        },
+        {
+          "type": "STRING",
+          "value": "b128"
+        },
+        {
+          "type": "STRING",
+          "value": "b16"
+        },
+        {
+          "type": "STRING",
+          "value": "b256"
+        },
+        {
+          "type": "STRING",
+          "value": "b32"
+        },
+        {
+          "type": "STRING",
+          "value": "b512"
+        },
+        {
+          "type": "STRING",
+          "value": "b64"
+        },
+        {
+          "type": "STRING",
+          "value": "b8"
+        },
+        {
+          "type": "STRING",
+          "value": "bf16"
         },
         {
           "type": "STRING",
@@ -367,6 +407,14 @@
         },
         {
           "type": "STRING",
+          "value": "cf32"
+        },
+        {
+          "type": "STRING",
+          "value": "cf64"
+        },
+        {
+          "type": "STRING",
           "value": "channel"
         },
         {
@@ -375,11 +423,31 @@
         },
         {
           "type": "STRING",
+          "value": "complex"
+        },
+        {
+          "type": "STRING",
+          "value": "complexus"
+        },
+        {
+          "type": "STRING",
           "value": "copia"
         },
         {
           "type": "STRING",
           "value": "cursor_t"
+        },
+        {
+          "type": "STRING",
+          "value": "d64"
+        },
+        {
+          "type": "STRING",
+          "value": "decimal"
+        },
+        {
+          "type": "STRING",
+          "value": "decimalis"
         },
         {
           "type": "STRING",
@@ -407,11 +475,27 @@
         },
         {
           "type": "STRING",
+          "value": "heap"
+        },
+        {
+          "type": "STRING",
+          "value": "i128"
+        },
+        {
+          "type": "STRING",
           "value": "i16"
         },
         {
           "type": "STRING",
+          "value": "i256"
+        },
+        {
+          "type": "STRING",
           "value": "i32"
+        },
+        {
+          "type": "STRING",
+          "value": "i512"
         },
         {
           "type": "STRING",
@@ -424,6 +508,10 @@
         {
           "type": "STRING",
           "value": "ignotum"
+        },
+        {
+          "type": "STRING",
+          "value": "insignatus"
         },
         {
           "type": "STRING",
@@ -447,6 +535,42 @@
         },
         {
           "type": "STRING",
+          "value": "lb128"
+        },
+        {
+          "type": "STRING",
+          "value": "lb16"
+        },
+        {
+          "type": "STRING",
+          "value": "lb256"
+        },
+        {
+          "type": "STRING",
+          "value": "lb32"
+        },
+        {
+          "type": "STRING",
+          "value": "lb512"
+        },
+        {
+          "type": "STRING",
+          "value": "lb64"
+        },
+        {
+          "type": "STRING",
+          "value": "lb8"
+        },
+        {
+          "type": "STRING",
+          "value": "lbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "ld64"
+        },
+        {
+          "type": "STRING",
           "value": "ledger"
         },
         {
@@ -463,11 +587,23 @@
         },
         {
           "type": "STRING",
+          "value": "li128"
+        },
+        {
+          "type": "STRING",
           "value": "li16"
         },
         {
           "type": "STRING",
+          "value": "li256"
+        },
+        {
+          "type": "STRING",
           "value": "li32"
+        },
+        {
+          "type": "STRING",
+          "value": "li512"
         },
         {
           "type": "STRING",
@@ -491,11 +627,23 @@
         },
         {
           "type": "STRING",
+          "value": "lu128"
+        },
+        {
+          "type": "STRING",
           "value": "lu16"
         },
         {
           "type": "STRING",
+          "value": "lu256"
+        },
+        {
+          "type": "STRING",
           "value": "lu32"
+        },
+        {
+          "type": "STRING",
+          "value": "lu512"
         },
         {
           "type": "STRING",
@@ -515,6 +663,14 @@
         },
         {
           "type": "STRING",
+          "value": "mbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "md64"
+        },
+        {
+          "type": "STRING",
           "value": "mf16"
         },
         {
@@ -527,11 +683,23 @@
         },
         {
           "type": "STRING",
+          "value": "mi128"
+        },
+        {
+          "type": "STRING",
           "value": "mi16"
         },
         {
           "type": "STRING",
+          "value": "mi256"
+        },
+        {
+          "type": "STRING",
           "value": "mi32"
+        },
+        {
+          "type": "STRING",
+          "value": "mi512"
         },
         {
           "type": "STRING",
@@ -543,11 +711,23 @@
         },
         {
           "type": "STRING",
+          "value": "mu128"
+        },
+        {
+          "type": "STRING",
           "value": "mu16"
         },
         {
           "type": "STRING",
+          "value": "mu256"
+        },
+        {
+          "type": "STRING",
           "value": "mu32"
+        },
+        {
+          "type": "STRING",
+          "value": "mu512"
         },
         {
           "type": "STRING",
@@ -571,6 +751,22 @@
         },
         {
           "type": "STRING",
+          "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "objectum"
+        },
+        {
+          "type": "STRING",
+          "value": "pages"
+        },
+        {
+          "type": "STRING",
+          "value": "paginae"
+        },
+        {
+          "type": "STRING",
           "value": "promise"
         },
         {
@@ -580,6 +776,10 @@
         {
           "type": "STRING",
           "value": "queue"
+        },
+        {
+          "type": "STRING",
+          "value": "quidlibet"
         },
         {
           "type": "STRING",
@@ -600,6 +800,14 @@
         {
           "type": "STRING",
           "value": "saturatus"
+        },
+        {
+          "type": "STRING",
+          "value": "sbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "sd64"
         },
         {
           "type": "STRING",
@@ -627,11 +835,23 @@
         },
         {
           "type": "STRING",
+          "value": "si128"
+        },
+        {
+          "type": "STRING",
           "value": "si16"
         },
         {
           "type": "STRING",
+          "value": "si256"
+        },
+        {
+          "type": "STRING",
           "value": "si32"
+        },
+        {
+          "type": "STRING",
+          "value": "si512"
         },
         {
           "type": "STRING",
@@ -640,6 +860,14 @@
         {
           "type": "STRING",
           "value": "si8"
+        },
+        {
+          "type": "STRING",
+          "value": "signatus"
+        },
+        {
+          "type": "STRING",
+          "value": "signed"
         },
         {
           "type": "STRING",
@@ -659,11 +887,23 @@
         },
         {
           "type": "STRING",
+          "value": "su128"
+        },
+        {
+          "type": "STRING",
           "value": "su16"
         },
         {
           "type": "STRING",
+          "value": "su256"
+        },
+        {
+          "type": "STRING",
           "value": "su32"
+        },
+        {
+          "type": "STRING",
+          "value": "su512"
         },
         {
           "type": "STRING",
@@ -680,6 +920,14 @@
         {
           "type": "STRING",
           "value": "tabulae"
+        },
+        {
+          "type": "STRING",
+          "value": "tbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "td64"
         },
         {
           "type": "STRING",
@@ -703,11 +951,23 @@
         },
         {
           "type": "STRING",
+          "value": "ti128"
+        },
+        {
+          "type": "STRING",
           "value": "ti16"
         },
         {
           "type": "STRING",
+          "value": "ti256"
+        },
+        {
+          "type": "STRING",
           "value": "ti32"
+        },
+        {
+          "type": "STRING",
+          "value": "ti512"
         },
         {
           "type": "STRING",
@@ -723,11 +983,23 @@
         },
         {
           "type": "STRING",
+          "value": "tu128"
+        },
+        {
+          "type": "STRING",
           "value": "tu16"
         },
         {
           "type": "STRING",
+          "value": "tu256"
+        },
+        {
+          "type": "STRING",
           "value": "tu32"
+        },
+        {
+          "type": "STRING",
+          "value": "tu512"
         },
         {
           "type": "STRING",
@@ -739,11 +1011,23 @@
         },
         {
           "type": "STRING",
+          "value": "u128"
+        },
+        {
+          "type": "STRING",
           "value": "u16"
         },
         {
           "type": "STRING",
+          "value": "u256"
+        },
+        {
+          "type": "STRING",
           "value": "u32"
+        },
+        {
+          "type": "STRING",
+          "value": "u512"
         },
         {
           "type": "STRING",
@@ -755,15 +1039,11 @@
         },
         {
           "type": "STRING",
-          "value": "unio"
-        },
-        {
-          "type": "STRING",
           "value": "unknown"
         },
         {
           "type": "STRING",
-          "value": "vacua"
+          "value": "unsigned"
         },
         {
           "type": "STRING",
@@ -775,7 +1055,19 @@
         },
         {
           "type": "STRING",
+          "value": "vbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "vd64"
+        },
+        {
+          "type": "STRING",
           "value": "vector"
+        },
+        {
+          "type": "STRING",
+          "value": "verba"
         },
         {
           "type": "STRING",
@@ -791,11 +1083,23 @@
         },
         {
           "type": "STRING",
+          "value": "vi128"
+        },
+        {
+          "type": "STRING",
           "value": "vi16"
         },
         {
           "type": "STRING",
+          "value": "vi256"
+        },
+        {
+          "type": "STRING",
           "value": "vi32"
+        },
+        {
+          "type": "STRING",
+          "value": "vi512"
         },
         {
           "type": "STRING",
@@ -811,11 +1115,23 @@
         },
         {
           "type": "STRING",
+          "value": "vu128"
+        },
+        {
+          "type": "STRING",
           "value": "vu16"
         },
         {
           "type": "STRING",
+          "value": "vu256"
+        },
+        {
+          "type": "STRING",
           "value": "vu32"
+        },
+        {
+          "type": "STRING",
+          "value": "vu512"
         },
         {
           "type": "STRING",
@@ -824,6 +1140,10 @@
         {
           "type": "STRING",
           "value": "vu8"
+        },
+        {
+          "type": "STRING",
+          "value": "words"
         }
       ]
     },
@@ -1294,10 +1614,6 @@
         },
         {
           "type": "STRING",
-          "value": "incipiet"
-        },
-        {
-          "type": "STRING",
           "value": "incipit"
         },
         {
@@ -1390,6 +1706,14 @@
         },
         {
           "type": "STRING",
+          "value": "ubi"
+        },
+        {
+          "type": "STRING",
+          "value": "when"
+        },
+        {
+          "type": "STRING",
           "value": "while"
         }
       ]
@@ -1397,6 +1721,18 @@
     "keyword_declaration": {
       "type": "CHOICE",
       "members": [
+        {
+          "type": "STRING",
+          "value": "bits"
+        },
+        {
+          "type": "STRING",
+          "value": "captura"
+        },
+        {
+          "type": "STRING",
+          "value": "capture"
+        },
         {
           "type": "STRING",
           "value": "ceteri"
@@ -1527,6 +1863,14 @@
         },
         {
           "type": "STRING",
+          "value": "page"
+        },
+        {
+          "type": "STRING",
+          "value": "pagina"
+        },
+        {
+          "type": "STRING",
           "value": "privata"
         },
         {
@@ -1548,6 +1892,14 @@
         {
           "type": "STRING",
           "value": "publica"
+        },
+        {
+          "type": "STRING",
+          "value": "pure"
+        },
+        {
+          "type": "STRING",
+          "value": "purus"
         },
         {
           "type": "STRING",
@@ -1600,6 +1952,14 @@
         {
           "type": "STRING",
           "value": "varia"
+        },
+        {
+          "type": "STRING",
+          "value": "verbum"
+        },
+        {
+          "type": "STRING",
+          "value": "word"
         }
       ]
     },
@@ -1724,10 +2084,6 @@
         },
         {
           "type": "STRING",
-          "value": "est"
-        },
-        {
-          "type": "STRING",
           "value": "et"
         },
         {
@@ -1748,15 +2104,15 @@
         },
         {
           "type": "STRING",
-          "value": "fient"
+          "value": "exspecta"
+        },
+        {
+          "type": "STRING",
+          "value": "faber"
         },
         {
           "type": "STRING",
           "value": "fiet"
-        },
-        {
-          "type": "STRING",
-          "value": "figendum"
         },
         {
           "type": "STRING",
@@ -1836,10 +2192,6 @@
         },
         {
           "type": "STRING",
-          "value": "is"
-        },
-        {
-          "type": "STRING",
           "value": "lambda"
         },
         {
@@ -1880,19 +2232,11 @@
         },
         {
           "type": "STRING",
-          "value": "non"
-        },
-        {
-          "type": "STRING",
           "value": "nondum"
         },
         {
           "type": "STRING",
           "value": "none"
-        },
-        {
-          "type": "STRING",
-          "value": "not"
         },
         {
           "type": "STRING",
@@ -1996,10 +2340,6 @@
         },
         {
           "type": "STRING",
-          "value": "reddet"
-        },
-        {
-          "type": "STRING",
           "value": "ref"
         },
         {
@@ -2052,10 +2392,6 @@
         },
         {
           "type": "STRING",
-          "value": "tacebit"
-        },
-        {
-          "type": "STRING",
           "value": "tag"
         },
         {
@@ -2088,10 +2424,6 @@
         },
         {
           "type": "STRING",
-          "value": "variandum"
-        },
-        {
-          "type": "STRING",
           "value": "variant"
         },
         {
@@ -2101,10 +2433,6 @@
         {
           "type": "STRING",
           "value": "verte"
-        },
-        {
-          "type": "STRING",
-          "value": "vertex"
         },
         {
           "type": "STRING",
@@ -2137,7 +2465,43 @@
       "members": [
         {
           "type": "STRING",
+          "value": "any"
+        },
+        {
+          "type": "STRING",
           "value": "ascii"
+        },
+        {
+          "type": "STRING",
+          "value": "b128"
+        },
+        {
+          "type": "STRING",
+          "value": "b16"
+        },
+        {
+          "type": "STRING",
+          "value": "b256"
+        },
+        {
+          "type": "STRING",
+          "value": "b32"
+        },
+        {
+          "type": "STRING",
+          "value": "b512"
+        },
+        {
+          "type": "STRING",
+          "value": "b64"
+        },
+        {
+          "type": "STRING",
+          "value": "b8"
+        },
+        {
+          "type": "STRING",
+          "value": "bf16"
         },
         {
           "type": "STRING",
@@ -2149,11 +2513,27 @@
         },
         {
           "type": "STRING",
+          "value": "cf32"
+        },
+        {
+          "type": "STRING",
+          "value": "cf64"
+        },
+        {
+          "type": "STRING",
           "value": "channel"
         },
         {
           "type": "STRING",
           "value": "char"
+        },
+        {
+          "type": "STRING",
+          "value": "complex"
+        },
+        {
+          "type": "STRING",
+          "value": "complexus"
         },
         {
           "type": "STRING",
@@ -2166,6 +2546,18 @@
         {
           "type": "STRING",
           "value": "cursor_t"
+        },
+        {
+          "type": "STRING",
+          "value": "d64"
+        },
+        {
+          "type": "STRING",
+          "value": "decimal"
+        },
+        {
+          "type": "STRING",
+          "value": "decimalis"
         },
         {
           "type": "STRING",
@@ -2193,11 +2585,27 @@
         },
         {
           "type": "STRING",
+          "value": "heap"
+        },
+        {
+          "type": "STRING",
+          "value": "i128"
+        },
+        {
+          "type": "STRING",
           "value": "i16"
         },
         {
           "type": "STRING",
+          "value": "i256"
+        },
+        {
+          "type": "STRING",
           "value": "i32"
+        },
+        {
+          "type": "STRING",
+          "value": "i512"
         },
         {
           "type": "STRING",
@@ -2210,6 +2618,10 @@
         {
           "type": "STRING",
           "value": "ignotum"
+        },
+        {
+          "type": "STRING",
+          "value": "insignatus"
         },
         {
           "type": "STRING",
@@ -2237,6 +2649,42 @@
         },
         {
           "type": "STRING",
+          "value": "lb128"
+        },
+        {
+          "type": "STRING",
+          "value": "lb16"
+        },
+        {
+          "type": "STRING",
+          "value": "lb256"
+        },
+        {
+          "type": "STRING",
+          "value": "lb32"
+        },
+        {
+          "type": "STRING",
+          "value": "lb512"
+        },
+        {
+          "type": "STRING",
+          "value": "lb64"
+        },
+        {
+          "type": "STRING",
+          "value": "lb8"
+        },
+        {
+          "type": "STRING",
+          "value": "lbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "ld64"
+        },
+        {
+          "type": "STRING",
           "value": "ledger"
         },
         {
@@ -2253,11 +2701,23 @@
         },
         {
           "type": "STRING",
+          "value": "li128"
+        },
+        {
+          "type": "STRING",
           "value": "li16"
         },
         {
           "type": "STRING",
+          "value": "li256"
+        },
+        {
+          "type": "STRING",
           "value": "li32"
+        },
+        {
+          "type": "STRING",
+          "value": "li512"
         },
         {
           "type": "STRING",
@@ -2281,11 +2741,23 @@
         },
         {
           "type": "STRING",
+          "value": "lu128"
+        },
+        {
+          "type": "STRING",
           "value": "lu16"
         },
         {
           "type": "STRING",
+          "value": "lu256"
+        },
+        {
+          "type": "STRING",
           "value": "lu32"
+        },
+        {
+          "type": "STRING",
+          "value": "lu512"
         },
         {
           "type": "STRING",
@@ -2305,6 +2777,14 @@
         },
         {
           "type": "STRING",
+          "value": "mbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "md64"
+        },
+        {
+          "type": "STRING",
           "value": "mf16"
         },
         {
@@ -2317,11 +2797,23 @@
         },
         {
           "type": "STRING",
+          "value": "mi128"
+        },
+        {
+          "type": "STRING",
           "value": "mi16"
         },
         {
           "type": "STRING",
+          "value": "mi256"
+        },
+        {
+          "type": "STRING",
           "value": "mi32"
+        },
+        {
+          "type": "STRING",
+          "value": "mi512"
         },
         {
           "type": "STRING",
@@ -2333,11 +2825,23 @@
         },
         {
           "type": "STRING",
+          "value": "mu128"
+        },
+        {
+          "type": "STRING",
           "value": "mu16"
         },
         {
           "type": "STRING",
+          "value": "mu256"
+        },
+        {
+          "type": "STRING",
           "value": "mu32"
+        },
+        {
+          "type": "STRING",
+          "value": "mu512"
         },
         {
           "type": "STRING",
@@ -2361,6 +2865,22 @@
         },
         {
           "type": "STRING",
+          "value": "object"
+        },
+        {
+          "type": "STRING",
+          "value": "objectum"
+        },
+        {
+          "type": "STRING",
+          "value": "pages"
+        },
+        {
+          "type": "STRING",
+          "value": "paginae"
+        },
+        {
+          "type": "STRING",
           "value": "promise"
         },
         {
@@ -2370,6 +2890,10 @@
         {
           "type": "STRING",
           "value": "queue"
+        },
+        {
+          "type": "STRING",
+          "value": "quidlibet"
         },
         {
           "type": "STRING",
@@ -2390,6 +2914,14 @@
         {
           "type": "STRING",
           "value": "saturatus"
+        },
+        {
+          "type": "STRING",
+          "value": "sbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "sd64"
         },
         {
           "type": "STRING",
@@ -2417,11 +2949,23 @@
         },
         {
           "type": "STRING",
+          "value": "si128"
+        },
+        {
+          "type": "STRING",
           "value": "si16"
         },
         {
           "type": "STRING",
+          "value": "si256"
+        },
+        {
+          "type": "STRING",
           "value": "si32"
+        },
+        {
+          "type": "STRING",
+          "value": "si512"
         },
         {
           "type": "STRING",
@@ -2430,6 +2974,14 @@
         {
           "type": "STRING",
           "value": "si8"
+        },
+        {
+          "type": "STRING",
+          "value": "signatus"
+        },
+        {
+          "type": "STRING",
+          "value": "signed"
         },
         {
           "type": "STRING",
@@ -2449,11 +3001,23 @@
         },
         {
           "type": "STRING",
+          "value": "su128"
+        },
+        {
+          "type": "STRING",
           "value": "su16"
         },
         {
           "type": "STRING",
+          "value": "su256"
+        },
+        {
+          "type": "STRING",
           "value": "su32"
+        },
+        {
+          "type": "STRING",
+          "value": "su512"
         },
         {
           "type": "STRING",
@@ -2470,6 +3034,14 @@
         {
           "type": "STRING",
           "value": "tabulae"
+        },
+        {
+          "type": "STRING",
+          "value": "tbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "td64"
         },
         {
           "type": "STRING",
@@ -2493,11 +3065,23 @@
         },
         {
           "type": "STRING",
+          "value": "ti128"
+        },
+        {
+          "type": "STRING",
           "value": "ti16"
         },
         {
           "type": "STRING",
+          "value": "ti256"
+        },
+        {
+          "type": "STRING",
           "value": "ti32"
+        },
+        {
+          "type": "STRING",
+          "value": "ti512"
         },
         {
           "type": "STRING",
@@ -2513,11 +3097,23 @@
         },
         {
           "type": "STRING",
+          "value": "tu128"
+        },
+        {
+          "type": "STRING",
           "value": "tu16"
         },
         {
           "type": "STRING",
+          "value": "tu256"
+        },
+        {
+          "type": "STRING",
           "value": "tu32"
+        },
+        {
+          "type": "STRING",
+          "value": "tu512"
         },
         {
           "type": "STRING",
@@ -2529,11 +3125,23 @@
         },
         {
           "type": "STRING",
+          "value": "u128"
+        },
+        {
+          "type": "STRING",
           "value": "u16"
         },
         {
           "type": "STRING",
+          "value": "u256"
+        },
+        {
+          "type": "STRING",
           "value": "u32"
+        },
+        {
+          "type": "STRING",
+          "value": "u512"
         },
         {
           "type": "STRING",
@@ -2545,15 +3153,11 @@
         },
         {
           "type": "STRING",
-          "value": "unio"
-        },
-        {
-          "type": "STRING",
           "value": "unknown"
         },
         {
           "type": "STRING",
-          "value": "vacua"
+          "value": "unsigned"
         },
         {
           "type": "STRING",
@@ -2565,7 +3169,19 @@
         },
         {
           "type": "STRING",
+          "value": "vbf16"
+        },
+        {
+          "type": "STRING",
+          "value": "vd64"
+        },
+        {
+          "type": "STRING",
           "value": "vector"
+        },
+        {
+          "type": "STRING",
+          "value": "verba"
         },
         {
           "type": "STRING",
@@ -2581,11 +3197,23 @@
         },
         {
           "type": "STRING",
+          "value": "vi128"
+        },
+        {
+          "type": "STRING",
           "value": "vi16"
         },
         {
           "type": "STRING",
+          "value": "vi256"
+        },
+        {
+          "type": "STRING",
           "value": "vi32"
+        },
+        {
+          "type": "STRING",
+          "value": "vi512"
         },
         {
           "type": "STRING",
@@ -2601,11 +3229,23 @@
         },
         {
           "type": "STRING",
+          "value": "vu128"
+        },
+        {
+          "type": "STRING",
           "value": "vu16"
         },
         {
           "type": "STRING",
+          "value": "vu256"
+        },
+        {
+          "type": "STRING",
           "value": "vu32"
+        },
+        {
+          "type": "STRING",
+          "value": "vu512"
         },
         {
           "type": "STRING",
@@ -2614,6 +3254,10 @@
         {
           "type": "STRING",
           "value": "vu8"
+        },
+        {
+          "type": "STRING",
+          "value": "words"
         }
       ]
     },
@@ -2845,10 +3489,6 @@
           },
           {
             "type": "STRING",
-            "value": "·"
-          },
-          {
-            "type": "STRING",
             "value": "×"
           },
           {
@@ -2857,15 +3497,15 @@
           },
           {
             "type": "STRING",
-            "value": "ᵀ"
-          },
-          {
-            "type": "STRING",
             "value": "‥"
           },
           {
             "type": "STRING",
             "value": "…"
+          },
+          {
+            "type": "STRING",
+            "value": "⁇"
           },
           {
             "type": "STRING",
@@ -2882,6 +3522,14 @@
           {
             "type": "STRING",
             "value": "↓"
+          },
+          {
+            "type": "STRING",
+            "value": "↞"
+          },
+          {
+            "type": "STRING",
+            "value": "↠"
           },
           {
             "type": "STRING",
@@ -2917,6 +3565,14 @@
           },
           {
             "type": "STRING",
+            "value": "∀"
+          },
+          {
+            "type": "STRING",
+            "value": "∃"
+          },
+          {
+            "type": "STRING",
             "value": "∇"
           },
           {
@@ -2926,6 +3582,14 @@
           {
             "type": "STRING",
             "value": "∉"
+          },
+          {
+            "type": "STRING",
+            "value": "∏"
+          },
+          {
+            "type": "STRING",
+            "value": "∑"
           },
           {
             "type": "STRING",
@@ -2965,6 +3629,10 @@
           },
           {
             "type": "STRING",
+            "value": "∼"
+          },
+          {
+            "type": "STRING",
             "value": "≅"
           },
           {
@@ -2989,19 +3657,59 @@
           },
           {
             "type": "STRING",
-            "value": "≤"
-          },
-          {
-            "type": "STRING",
-            "value": "≥"
-          },
-          {
-            "type": "STRING",
             "value": "≺"
           },
           {
             "type": "STRING",
             "value": "≻"
+          },
+          {
+            "type": "STRING",
+            "value": "≼"
+          },
+          {
+            "type": "STRING",
+            "value": "≽"
+          },
+          {
+            "type": "STRING",
+            "value": "⊂"
+          },
+          {
+            "type": "STRING",
+            "value": "⊃"
+          },
+          {
+            "type": "STRING",
+            "value": "⊆"
+          },
+          {
+            "type": "STRING",
+            "value": "⊇"
+          },
+          {
+            "type": "STRING",
+            "value": "⊏"
+          },
+          {
+            "type": "STRING",
+            "value": "⊐"
+          },
+          {
+            "type": "STRING",
+            "value": "⊑"
+          },
+          {
+            "type": "STRING",
+            "value": "⊒"
+          },
+          {
+            "type": "STRING",
+            "value": "⊓"
+          },
+          {
+            "type": "STRING",
+            "value": "⊔"
           },
           {
             "type": "STRING",
@@ -3017,15 +3725,23 @@
           },
           {
             "type": "STRING",
-            "value": "⊜"
-          },
-          {
-            "type": "STRING",
             "value": "⊥"
           },
           {
             "type": "STRING",
+            "value": "⊨"
+          },
+          {
+            "type": "STRING",
+            "value": "⊭"
+          },
+          {
+            "type": "STRING",
             "value": "⊻"
+          },
+          {
+            "type": "STRING",
+            "value": "⋅"
           },
           {
             "type": "STRING",
@@ -3050,14 +3766,6 @@
           {
             "type": "STRING",
             "value": "✗"
-          },
-          {
-            "type": "STRING",
-            "value": "⤒"
-          },
-          {
-            "type": "STRING",
-            "value": "⤓"
           }
         ]
       }

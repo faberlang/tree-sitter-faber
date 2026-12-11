@@ -2,8 +2,12 @@
 locale = "la"
 +++
 # `↢` (U+21A2) is an operator token on declaration initializers.
+functio fetch() fiet → numerus {
+    redde 1
+}
+
 functio consume() fiet → numerus {
-    fixum promissum<numerus> pending ← fetch()
-    fixum numerus value ↢ pending
+    sit promissum<numerus> futura ← fetch()
+    sit numerus value ↢ futura
     redde value
 }
