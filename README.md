@@ -189,6 +189,39 @@ live in the `lexicon` region; a `live` row must have a non-empty `rhs` in the
 `rewrite` region). A lower-level consumer (issue #8's lowering work) will
 classify every row further; this slice only pins and validates the input.
 
+### Upstream grammar coverage inventory
+
+`scripta/grammar_inventory.json` gives every rule id in the pinned
+`grammar/sources/grammar.jsonl` exactly one disposition, and
+`npm run check:inventory` verifies the inventory against the pinned rows and
+the generator:
+
+- **`generated`** — the generator consumes that row's production when emitting
+  `grammar.js`. A `generated` claim is proven by membership in
+  `LOWERED_RULE_IDS` in `scripta/generate_grammar.py`; the check fails on
+  either side of that match (marked generated but not lowered, or lowered but
+  not marked). The set is empty today: the syntax shape is hand-owned and no
+  upstream production is lowered yet.
+- **`editor-owned`** — deliberately not lowered from upstream: recovery
+  behaviour, lexical gaps, ambiguity resolution, or highlighting-only
+  structure the editor grammar owns by hand (the frontmatter/sidecar metadata
+  token, the flat `program` token stream, the annotation family, member names
+  after `.` `?.` `!.`, and the lexical terminals). Every entry carries a
+  non-empty `reason`; where a fixture exercises the behaviour, the entry
+  references it and the check verifies the file exists.
+- **`pending`** — not yet classified into a lowering slice; pending entries
+  carry no obligation beyond being counted. Rows already claimed by a
+  scheduled slice carry an `assigned` issue reference (`#9` declarations,
+  `#10` record construction/field assignment, `#11` arithmetic/comparison
+  expressions) so they read as "pending, assigned to #N" rather than unowned.
+
+The check fails when an upstream id has no inventory entry (a new upstream row
+must be reviewed before it passes), an inventory entry names an id that no
+longer exists upstream, an editor-owned row lacks its reason or references a
+missing fixture, or a `generated` claim does not match the generator's
+lowering set. `npm run check:inventory` prints per-disposition counts and the
+rows assigned to each scheduled slice.
+
 ---
 
 ## Repository layout
@@ -207,6 +240,8 @@ tree-sitter-faber/
   scripta/
     regenerate               # generate grammar + parser + TextMate from the pinned commit
     radix_vocab.py           # pinned public inputs -> vocabulary + grammar.jsonl rows
+    grammar_inventory.json   # per-row upstream coverage inventory (see below)
+    check_grammar_inventory.py  # inventory vs pinned rows vs generator lowering set
     prepare_zed_dev          # clear Zed's cached grammar clone before reinstall
     check_highlight_contract.py
     check_regen_noop.sh      # prove regenerate is a no-op on a clean tree
