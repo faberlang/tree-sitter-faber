@@ -2,317 +2,1326 @@
   "schema": "grammar-coverage-inventory/v1",
   "upstream": "grammar/sources/grammar.jsonl (faber-grammar/v1) at the pin in scripta/radix_vocab.py; row order follows the JSONL",
   "rows": {
-    "IDENTIFIER": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar defines an ASCII-only identifier token (/[A-Za-z_][A-Za-z0-9_]*/) and member_access keeps the word after . ?. !. an identifier in every locale (README, Member names); non-ASCII locale spellings are a documented gap. The capture-pending upstream row has no RHS to lower.", "fixture": "fixtures/locale-en.fab"},
-    "MATH_WORD": {"disposition": "pending", "note": "No dedicated editor token: math prefix words lex as ordinary identifiers (same policy as contextual keywords). Editor-owned vs lowering-slice classification not yet settled."},
-    "NUMBER": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar's number token (hex, binary, octal, decimal, and the infinity glyph) covers numeric literals for token highlighting; the capture-pending upstream row has no RHS to lower.", "fixture": "fixtures/locale-en.fab"},
-    "NATURAL": {"disposition": "editor-owned", "reason": "Editor-owned lexical decision: naturals fold into the single number token; a separate natural-literal token is not needed for highlighting.", "fixture": "fixtures/locale-en.fab"},
-    "STRING": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar's string token (single-line double-quoted with escapes) covers string literals; the capture-pending upstream row has no RHS to lower.", "fixture": "fixtures/smoke.fab"},
-    "ASCII_STRING": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar's ascii_string token (single-quoted); the capture-pending upstream row has no RHS to lower.", "fixture": "fixtures/async-channel-device.fab"},
-    "BACKTICK_STRING": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar's backtick_string token; the capture-pending upstream row has no RHS to lower."},
-    "OCTETI_STRING": {"disposition": "editor-owned", "reason": "Editor-owned lexical terminal: the grammar's octeti_string token (pipe-delimited); the capture-pending upstream row has no RHS to lower."},
-    "REGEX_TYPE_WORD": {"disposition": "pending", "note": "The editor grammar has no regex-literal token; regex bodies fall back to operator/identifier tokens. Deliberate lexical gap vs a future lowering slice is not yet decided."},
-    "REGEX_BODY": {"disposition": "pending", "note": "The editor grammar has no regex-literal token; regex bodies fall back to operator/identifier tokens. Deliberate lexical gap vs a future lowering slice is not yet decided."},
-    "NEWLINE": {"disposition": "editor-owned", "reason": "Editor-owned lexical/recovery decision: line structure is owned by the external scanner (src/scanner.c emits the faber_newline external); the upstream terminal is deliberately not lowered."},
-    "WIDTH_MARKER": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the i8..f64 width markers are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py WIDTH_MARKERS), so the spellings highlight without lowering this lexicon row."},
-    "LISTA_WIDTH_SUGAR": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the l-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."},
-    "TENSOR_WIDTH_SUGAR": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the t-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."},
-    "SPARSA_WIDTH_SUGAR": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the s-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."},
-    "VECTOR_WIDTH_SUGAR": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the v-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."},
-    "MATRIX_WIDTH_SUGAR": {"disposition": "editor-owned", "reason": "Editor-owned spelling coverage: the m-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); the row's shape-suffix pairing is not modeled (token highlighting only)."},
-    "FRONTMATTER_DELIMITER": {"disposition": "editor-owned", "reason": "Editor-owned: the +++ delimiter is consumed by the hand-written frontmatter token (README: frontmatter is highlighted as metadata, not Faber tokens).", "fixture": "fixtures/locale-en.fab"},
-    "TOML_LINES": {"disposition": "editor-owned", "reason": "Editor-owned: frontmatter/TOML content is swallowed verbatim by the editor's single frontmatter token; no TOML structure is modeled.", "fixture": "fixtures/locale-en.fab"},
-    "TOML_MARKER": {"disposition": "editor-owned", "reason": "Editor-owned: every +++-delimited sidecar section lexes as one frontmatter metadata token; per-section structure is deliberately not modeled.", "fixture": "fixtures/locale-en.fab"},
-    "FABER_MARKER": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token like every other +++ sidecar section (no fixture exercises a faber section yet)."},
-    "FABER_TEST_MARKER": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token like every other +++ sidecar section (no fixture exercises a faber test section yet)."},
-    "STREAM_MARKER": {"disposition": "editor-owned", "reason": "Editor-owned: stream sections lex as one frontmatter metadata token in the editor (no fixture exercises a stream section yet)."},
-    "STREAM_LINES": {"disposition": "editor-owned", "reason": "Editor-owned: stream-section content is swallowed verbatim by the editor's frontmatter token."},
-    "ANNOTATION_NAME": {"disposition": "editor-owned", "reason": "Editor-owned: annotation names are the editor's known-annotation vocabulary or identifier (build_annotation_rules in scripta/generate_grammar.py); spellings come from the Radix registry and locale packs, not from this row.", "fixture": "fixtures/annotations.fab"},
-    "ANNOTATION_FIELD_NAME": {"disposition": "editor-owned", "reason": "Editor-owned: annotation field keys are annotation modifiers or identifiers in the editor's annotation_field rule; no dedicated field-name token.", "fixture": "fixtures/annotations.fab"},
-    "NON_NEWLINE_TOKEN": {"disposition": "pending", "note": "The editor's annotation rule models arguments explicitly and needs no catch-all token; editor-owned vs pending not yet settled."},
-    "NO_NEWLINE": {"disposition": "pending", "note": "Upstream no-newline lexing guard (iace_guarded_expr); the editor has no equivalent lexing constraint. Not yet classified."},
-    "fab_file": {"disposition": "editor-owned", "reason": "Editor-owned: the editor's start rule is a deliberately flat token stream and every +++-delimited sidecar section lexes as one frontmatter token; the upstream file-layout production is not modeled.", "fixture": "fixtures/locale-en.fab"},
-    "frontmatter": {"disposition": "editor-owned", "reason": "Editor-owned: the whole frontmatter block is one hand-written metadata token; the upstream production is deliberately not lowered.", "fixture": "fixtures/locale-en.fab"},
-    "toml_section": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure.", "fixture": "fixtures/locale-en.fab"},
-    "faber_section": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."},
-    "faber_test_section": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."},
-    "file_section": {"disposition": "editor-owned", "reason": "Editor-owned: the sidecar surface is owned by the editor's frontmatter token, not by structure."},
-    "stream_section": {"disposition": "editor-owned", "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."},
-    "program": {"disposition": "editor-owned", "reason": "Editor-owned recovery design: the editor's program rule is a flat repeat of annotations and tokens so one malformed construct cannot break highlighting of the rest; the upstream program structure is deliberately not lowered.", "fixture": "fixtures/locale-en.fab"},
-    "regio_decl": {"disposition": "pending", "assigned": "#9"},
-    "statement": {"disposition": "pending", "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."},
-    "ad_handler_decl": {"disposition": "pending", "assigned": "#9"},
-    "nondum_functio_decl": {"disposition": "pending", "assigned": "#9"},
-    "statement_core": {"disposition": "pending", "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."},
-    "binding_decl": {"disposition": "pending", "assigned": "#9"},
-    "expr_stmt": {"disposition": "pending", "note": "Thin wrapper over the expression grammar; the expression root is scheduled for #11."},
-    "block_stmt": {"disposition": "pending", "note": "Needed first by declaration bodies.", "assigned": "#9"},
-    "const_init": {"disposition": "pending", "assigned": "#9"},
-    "insere_expr": {"disposition": "pending", "note": "Const-initializer alternative.", "assigned": "#9"},
-    "name_slot": {"disposition": "pending", "note": "Shared with pattern surfaces; declarations first.", "assigned": "#9"},
-    "fixum_decl": {"disposition": "pending", "assigned": "#9"},
-    "varia_decl": {"disposition": "pending", "assigned": "#9"},
-    "figendum_decl": {"disposition": "pending", "assigned": "#9"},
-    "sit_decl": {"disposition": "pending", "assigned": "#9"},
-    "ref_decl": {"disposition": "pending", "assigned": "#9"},
-    "array_destruct": {"disposition": "pending", "assigned": "#9"},
-    "object_destruct": {"disposition": "pending", "assigned": "#9"},
-    "functio_decl": {"disposition": "pending", "assigned": "#9"},
-    "kernel_decl": {"disposition": "pending", "assigned": "#9"},
-    "kernel_mode": {"disposition": "pending", "assigned": "#9"},
-    "param_list": {"disposition": "pending", "assigned": "#9"},
-    "generic_params": {"disposition": "pending", "assigned": "#9"},
-    "type_param_list": {"disposition": "pending", "assigned": "#9"},
-    "size_param_list": {"disposition": "pending", "assigned": "#9"},
-    "generic_param": {"disposition": "pending", "assigned": "#9"},
-    "size_param": {"disposition": "pending", "assigned": "#9"},
-    "generic_bound": {"disposition": "pending", "assigned": "#9"},
-    "contract_ref": {"disposition": "pending", "assigned": "#9"},
-    "generic_type_default": {"disposition": "pending", "assigned": "#9"},
-    "generic_size_default": {"disposition": "pending", "assigned": "#9"},
-    "call_type_args": {"disposition": "pending", "note": "Call-site type/size argument surface; not yet scheduled."},
-    "call_type_arg": {"disposition": "pending"},
-    "call_size_arg": {"disposition": "pending"},
-    "dimension_tail": {"disposition": "pending"},
-    "parameter": {"disposition": "pending", "assigned": "#9"},
-    "func_modifier": {"disposition": "pending", "assigned": "#9"},
-    "callable_posture": {"disposition": "pending", "assigned": "#9"},
-    "return_clause": {"disposition": "pending", "assigned": "#9"},
-    "alternate_exit_clause": {"disposition": "pending", "assigned": "#9"},
-    "ergo_joint": {"disposition": "pending"},
-    "clausura_joint": {"disposition": "pending"},
-    "clausura_expr": {"disposition": "pending"},
-    "compact_clausura_expr": {"disposition": "pending"},
-    "clausura_signature": {"disposition": "pending"},
-    "fac_block": {"disposition": "pending"},
-    "clausura_legacy_expr": {"disposition": "pending"},
-    "clausura_params": {"disposition": "pending"},
-    "clausura_param": {"disposition": "pending"},
-    "genus_decl": {"disposition": "pending", "assigned": "#9"},
-    "genus_member": {"disposition": "pending", "assigned": "#9"},
-    "nondum_method_decl": {"disposition": "pending", "assigned": "#9"},
-    "genus_field_decl": {"disposition": "pending", "assigned": "#9"},
-    "genus_const_decl": {"disposition": "pending", "assigned": "#9"},
-    "field_decl": {"disposition": "pending", "assigned": "#9"},
-    "functio_method_decl": {"disposition": "pending", "assigned": "#9"},
-    "annotation": {"disposition": "editor-owned", "reason": "Editor-owned: annotation structure is hand-owned (build_annotation_rules in scripta/generate_grammar.py) as at_sign + annotation_name + optional braced/argument list, deliberately abstracting every upstream annotation form for token highlighting.", "fixture": "fixtures/annotations.fab"},
-    "annotation_name": {"disposition": "editor-owned", "reason": "Editor-owned: the editor's annotation_name is known-annotation-vocabulary-or-identifier, deliberately not the upstream ANNOTATION_NAME lexicon reference.", "fixture": "fixtures/annotations.fab"},
-    "braced_annotation": {"disposition": "editor-owned", "reason": "Editor-owned: the editor's braced_annotation rule owns the @ name { ... } structure by hand, comma/newline tolerant for recovery.", "fixture": "fixtures/annotations.fab"},
-    "annotation_field_list": {"disposition": "editor-owned", "reason": "Editor-owned: field lists fold into the editor's braced_annotation/annotation_field rules; the upstream list production is not lowered.", "fixture": "fixtures/annotations.fab"},
-    "annotation_field": {"disposition": "editor-owned", "reason": "Editor-owned: the editor's annotation_field (modifier-or-identifier key, '=' then a token-level value) is deliberately looser than upstream for highlighting.", "fixture": "fixtures/annotations.fab"},
-    "annotation_sugar": {"disposition": "editor-owned", "reason": "Editor-owned: the editor's single annotation rule abstracts sugar and braced forms; no catch-all NON_NEWLINE_TOKEN run is modeled."},
-    "nucleum_annotation": {"disposition": "editor-owned", "reason": "Editor-owned: abstracted by the editor's single hand-written annotation rule; the per-form production is deliberately not lowered."},
-    "nucleum_sugar": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's abstract annotation rule; the nucleum/tier words stay vocabulary tokens."},
-    "nucleum_braced": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's braced_annotation rule."},
-    "nucleum_modifier": {"disposition": "editor-owned", "reason": "Editor-owned: the fragment and tier words lex as vocabulary tokens; no dedicated modifier structure."},
-    "nucleum_tier": {"disposition": "editor-owned", "reason": "Editor-owned: the tier words lex as vocabulary tokens; no dedicated structure."},
-    "nucleum_field_list": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's braced annotation field structure."},
-    "nucleum_field": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's annotation_field rule (key '=' value)."},
-    "radix_annotation": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's abstract annotation rule; directive words keep token-level highlighting."},
-    "radix_directive": {"disposition": "editor-owned", "reason": "Editor-owned: directive words lex as vocabulary tokens inside the editor's abstract annotation arguments; the per-directive production is not lowered."},
-    "ad_annotation": {"disposition": "editor-owned", "reason": "Editor-owned: covered by the editor's abstract annotation rule; the route string lexes as the editor's ascii_string token.", "fixture": "fixtures/async-channel-device.fab"},
-    "nondum_annotation": {"disposition": "editor-owned", "reason": "Editor-owned: sugar and braced forms are abstracted by the editor's single annotation rule."},
-    "implendum_decl": {"disposition": "pending", "assigned": "#9"},
-    "implendum_method_decl": {"disposition": "pending", "assigned": "#9"},
-    "typus_decl": {"disposition": "pending", "assigned": "#9"},
-    "ordo_decl": {"disposition": "pending", "assigned": "#9"},
-    "enum_member": {"disposition": "pending", "assigned": "#9"},
-    "discretio_decl": {"disposition": "pending", "assigned": "#9"},
-    "union_fields": {"disposition": "pending", "assigned": "#9"},
-    "union_member": {"disposition": "pending", "assigned": "#9"},
-    "variant": {"disposition": "pending", "assigned": "#9"},
-    "variant_fields": {"disposition": "pending", "assigned": "#9"},
-    "schema_decl": {"disposition": "pending", "assigned": "#9"},
-    "schema_column": {"disposition": "pending", "assigned": "#9"},
-    "importa_decl": {"disposition": "pending", "assigned": "#9"},
-    "importa_record": {"disposition": "pending", "assigned": "#9"},
-    "import_field_list": {"disposition": "pending", "assigned": "#9"},
-    "import_field": {"disposition": "pending", "assigned": "#9"},
-    "ex_field": {"disposition": "pending", "assigned": "#9"},
-    "visibilitas_field": {"disposition": "pending", "assigned": "#9"},
-    "nomen_field": {"disposition": "pending", "assigned": "#9"},
-    "ut_field": {"disposition": "pending", "assigned": "#9"},
-    "omnia_field": {"disposition": "pending", "assigned": "#9"},
-    "importa_sugar": {"disposition": "pending", "assigned": "#9"},
-    "import_target": {"disposition": "pending", "assigned": "#9"},
-    "publica": {"disposition": "pending", "assigned": "#9"},
-    "named_import": {"disposition": "pending", "assigned": "#9"},
-    "wildcard_import": {"disposition": "pending", "assigned": "#9"},
-    "selective_import": {"disposition": "pending", "assigned": "#9"},
-    "import_value_binding": {"disposition": "pending", "assigned": "#9"},
-    "type_annotation": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "concrete_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "union_hole_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "intersection_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "owned_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "base_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "failable_promissum_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "ratio_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "hole_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "qualified_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "type_head": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "type_arguments": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "type_argument": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "labeled_type_argument": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "range_argument": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "sized_range_argument": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "range_glyph": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "range_bound": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "width_type_sugar": {"disposition": "pending", "note": "Spellings already lex as builtin_type tokens (see WIDTH_MARKER and siblings); the structural composition is not scheduled."},
-    "shape_suffix": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "figura": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "spelled_lift": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "lift_extent": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "figura_product": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "figura_primary": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "figura_list": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "function_type": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "type_list": {"disposition": "pending", "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."},
-    "si_stmt": {"disposition": "pending"},
-    "si_tail": {"disposition": "pending"},
-    "secus_clause": {"disposition": "pending"},
-    "arm": {"disposition": "pending"},
-    "else_arm": {"disposition": "pending"},
-    "dum_stmt": {"disposition": "pending"},
-    "itera_stmt": {"disposition": "pending"},
-    "itera_clause": {"disposition": "pending"},
-    "implied_range": {"disposition": "pending"},
-    "itera_binding": {"disposition": "pending"},
-    "apud_clause": {"disposition": "pending"},
-    "elige_stmt": {"disposition": "pending"},
-    "casu_elige_clause": {"disposition": "pending"},
-    "ceterum_clause": {"disposition": "pending"},
-    "discerne_stmt": {"disposition": "pending"},
-    "discriminants": {"disposition": "pending"},
-    "subject_path": {"disposition": "pending"},
-    "casu_variant_clause": {"disposition": "pending"},
-    "patterns": {"disposition": "pending"},
-    "pattern": {"disposition": "pending"},
-    "pattern_atom": {"disposition": "pending"},
-    "negated_number": {"disposition": "pending"},
-    "type_pattern": {"disposition": "pending"},
-    "ut_pattern": {"disposition": "pending"},
-    "pattern_binding": {"disposition": "pending"},
-    "custodi_stmt": {"disposition": "pending"},
-    "si_guard_clause": {"disposition": "pending"},
-    "ex_stmt": {"disposition": "pending"},
-    "extract_fields": {"disposition": "pending"},
-    "extract_field": {"disposition": "pending"},
-    "ceteri_field": {"disposition": "pending"},
-    "redde_stmt": {"disposition": "pending"},
-    "reddet_stmt": {"disposition": "pending"},
-    "tacebit_stmt": {"disposition": "pending"},
-    "cede_stmt": {"disposition": "pending"},
-    "rumpe_stmt": {"disposition": "pending"},
-    "perge_stmt": {"disposition": "pending"},
-    "tacet_stmt": {"disposition": "pending"},
-    "iace_stmt": {"disposition": "pending"},
-    "iace_expr": {"disposition": "pending"},
-    "iace_guarded_expr": {"disposition": "pending"},
-    "cape_clause": {"disposition": "pending"},
-    "adfirma_stmt": {"disposition": "pending"},
-    "requirit_stmt": {"disposition": "pending"},
-    "reice_stmt": {"disposition": "pending"},
-    "expression": {"disposition": "pending", "note": "Expression root; the slice re-roots the precedence chain.", "assigned": "#11"},
-    "transfer": {"disposition": "pending"},
-    "sink_into": {"disposition": "pending"},
-    "value_marker": {"disposition": "pending"},
-    "assignment": {"disposition": "pending"},
-    "inc_dec_stmt": {"disposition": "pending"},
-    "place": {"disposition": "pending"},
-    "ternary": {"disposition": "pending", "assigned": "#11"},
-    "aut_expr": {"disposition": "pending", "assigned": "#11"},
-    "et_expr": {"disposition": "pending", "assigned": "#11"},
-    "equality": {"disposition": "pending", "assigned": "#11"},
-    "equality_tail": {"disposition": "pending", "assigned": "#11"},
-    "comparison": {"disposition": "pending", "assigned": "#11"},
-    "format_expr": {"disposition": "pending", "assigned": "#11"},
-    "bitwise_or_expr": {"disposition": "pending", "assigned": "#11"},
-    "bitwise_xor_expr": {"disposition": "pending", "assigned": "#11"},
-    "bitwise_and_expr": {"disposition": "pending", "assigned": "#11"},
-    "shift_expr": {"disposition": "pending", "assigned": "#11"},
-    "range_expr": {"disposition": "pending", "assigned": "#11"},
-    "range_tail": {"disposition": "pending", "assigned": "#11"},
-    "additive_expr": {"disposition": "pending", "assigned": "#11"},
-    "multiplicative_expr": {"disposition": "pending", "assigned": "#11"},
-    "vel_expr": {"disposition": "pending", "assigned": "#11"},
-    "vel_rhs": {"disposition": "pending", "assigned": "#11"},
-    "vel_range_tail": {"disposition": "pending", "assigned": "#11"},
-    "unary_expr": {"disposition": "pending", "assigned": "#11"},
-    "rounding_expr": {"disposition": "pending", "assigned": "#11"},
-    "gradient_expr": {"disposition": "pending"},
-    "gradient_selection": {"disposition": "pending"},
-    "gradient_place": {"disposition": "pending"},
-    "cast_expr": {"disposition": "pending"},
-    "conversio_expr": {"disposition": "pending"},
-    "interval_target": {"disposition": "pending"},
-    "via_clause": {"disposition": "pending"},
-    "inline_default": {"disposition": "pending"},
-    "call_expr": {"disposition": "pending"},
-    "call_suffix": {"disposition": "pending"},
-    "member_suffix": {"disposition": "editor-owned", "reason": "Editor-owned ambiguity resolution: after . ?. !. the word is always an identifier (member_access + member_glyph; README, Member names), deliberately not the upstream suffix production; the row's index-suffix alternative has no editor structure.", "fixture": "fixtures/locale-en.fab"},
-    "transpose_suffix": {"disposition": "pending"},
-    "optional_suffix": {"disposition": "pending", "note": "Only the member-name form (?. / !.) is editor-owned via member_access; the index/call suffix forms are not modeled."},
-    "non_null_suffix": {"disposition": "pending", "note": "Only the member-name form (?. / !.) is editor-owned via member_access; the index/call suffix forms are not modeled."},
-    "argument_list": {"disposition": "pending"},
-    "argument": {"disposition": "pending"},
-    "call_marker": {"disposition": "pending"},
-    "template_argument": {"disposition": "pending"},
-    "literal": {"disposition": "pending", "note": "Spellings mostly lex at token level (number/string tokens; the boolean bucket; nulla as keyword_other) but no literal tree is modeled and the pi/epsilon glyphs have no token; not yet classified."},
-    "regex_literal": {"disposition": "pending", "note": "No regex token in the editor grammar (operator/identifier fallback); see REGEX_TYPE_WORD and REGEX_BODY."},
-    "primary": {"disposition": "pending"},
-    "ad_expr": {"disposition": "pending"},
-    "ad_opener": {"disposition": "pending"},
-    "array_literal": {"disposition": "pending"},
-    "array_element_list": {"disposition": "pending"},
-    "array_element": {"disposition": "pending"},
-    "iuncta_expr": {"disposition": "pending"},
-    "json_literal": {"disposition": "pending", "note": "JSON members also appear inside typed constructors.", "assigned": "#10"},
-    "json_member": {"disposition": "pending", "assigned": "#10"},
-    "typed_constructor": {"disposition": "pending", "assigned": "#10"},
-    "field_list": {"disposition": "pending", "assigned": "#10"},
-    "field_init": {"disposition": "pending", "assigned": "#10"},
-    "field_key": {"disposition": "pending", "assigned": "#10"},
-    "construction_source": {"disposition": "pending", "assigned": "#10"},
-    "json_value": {"disposition": "pending", "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned."},
-    "json_object": {"disposition": "pending"},
-    "json_array": {"disposition": "pending"},
-    "json_string": {"disposition": "pending"},
-    "json_number": {"disposition": "pending"},
-    "finge_expr": {"disposition": "pending", "assigned": "#10"},
-    "qualified_ident": {"disposition": "pending"},
-    "praefixum_expr": {"disposition": "pending"},
-    "scriptum_expr": {"disposition": "pending"},
-    "lege_expr": {"disposition": "pending"},
-    "reducta_expr": {"disposition": "pending"},
-    "reducta_op": {"disposition": "pending"},
-    "reducta_source": {"disposition": "pending"},
-    "implied_range_tight": {"disposition": "pending"},
-    "reducta_group": {"disposition": "pending"},
-    "group_key": {"disposition": "pending"},
-    "reducta_body": {"disposition": "pending"},
-    "scan_expr": {"disposition": "pending"},
-    "scan_op": {"disposition": "pending"},
-    "scan_group": {"disposition": "pending"},
-    "scan_order_clause": {"disposition": "pending"},
-    "sort_expr": {"disposition": "pending"},
-    "sort_direction": {"disposition": "pending"},
-    "sort_body": {"disposition": "pending"},
-    "filum_clause": {"disposition": "pending"},
-    "capta_expr": {"disposition": "pending"},
-    "object_pattern": {"disposition": "pending"},
-    "pattern_property": {"disposition": "pending"},
-    "array_pattern": {"disposition": "pending"},
-    "array_pattern_element": {"disposition": "pending"},
-    "nota_stmt": {"disposition": "pending"},
-    "entry_header": {"disposition": "pending", "assigned": "#9"},
-    "incipit_stmt": {"disposition": "pending", "assigned": "#9"},
-    "incipiet_stmt": {"disposition": "pending", "assigned": "#9"},
-    "probandum_decl": {"disposition": "pending", "assigned": "#9"},
-    "probandum_body": {"disposition": "pending", "assigned": "#9"},
-    "proba_stmt": {"disposition": "pending", "assigned": "#9"},
-    "proba_modifier": {"disposition": "pending", "assigned": "#9"},
-    "praepara_block": {"disposition": "pending", "assigned": "#9"},
-    "fac_stmt": {"disposition": "pending"},
-    "fac_modifier": {"disposition": "pending"}
+    "IDENTIFIER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar defines an ASCII-only identifier token (/[A-Za-z_][A-Za-z0-9_]*/) and member_access keeps the word after . ?. !. an identifier in every locale (README, Member names); non-ASCII locale spellings are a documented gap. The capture-pending upstream row has no RHS to lower.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "MATH_WORD": {
+      "disposition": "pending",
+      "note": "No dedicated editor token: math prefix words lex as ordinary identifiers (same policy as contextual keywords). Editor-owned vs lowering-slice classification not yet settled."
+    },
+    "NUMBER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar's number token (hex, binary, octal, decimal, and the infinity glyph) covers numeric literals for token highlighting; the capture-pending upstream row has no RHS to lower.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "NATURAL": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical decision: naturals fold into the single number token; a separate natural-literal token is not needed for highlighting.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "STRING": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar's string token (single-line double-quoted with escapes) covers string literals; the capture-pending upstream row has no RHS to lower.",
+      "fixture": "fixtures/smoke.fab"
+    },
+    "ASCII_STRING": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar's ascii_string token (single-quoted); the capture-pending upstream row has no RHS to lower.",
+      "fixture": "fixtures/async-channel-device.fab"
+    },
+    "BACKTICK_STRING": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar's backtick_string token; the capture-pending upstream row has no RHS to lower."
+    },
+    "OCTETI_STRING": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical terminal: the grammar's octeti_string token (pipe-delimited); the capture-pending upstream row has no RHS to lower."
+    },
+    "REGEX_TYPE_WORD": {
+      "disposition": "pending",
+      "note": "The editor grammar has no regex-literal token; regex bodies fall back to operator/identifier tokens. Deliberate lexical gap vs a future lowering slice is not yet decided."
+    },
+    "REGEX_BODY": {
+      "disposition": "pending",
+      "note": "The editor grammar has no regex-literal token; regex bodies fall back to operator/identifier tokens. Deliberate lexical gap vs a future lowering slice is not yet decided."
+    },
+    "NEWLINE": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned lexical/recovery decision: line structure is owned by the external scanner (src/scanner.c emits the faber_newline external); the upstream terminal is deliberately not lowered."
+    },
+    "WIDTH_MARKER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the i8..f64 width markers are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py WIDTH_MARKERS), so the spellings highlight without lowering this lexicon row."
+    },
+    "LISTA_WIDTH_SUGAR": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the l-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."
+    },
+    "TENSOR_WIDTH_SUGAR": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the t-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."
+    },
+    "SPARSA_WIDTH_SUGAR": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the s-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."
+    },
+    "VECTOR_WIDTH_SUGAR": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the v-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); this lexicon row is not lowered."
+    },
+    "MATRIX_WIDTH_SUGAR": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned spelling coverage: the m-prefixed width sugars are generated into the builtin_type vocabulary bucket (scripta/radix_vocab.py SUGAR_PREFIXES); the row's shape-suffix pairing is not modeled (token highlighting only)."
+    },
+    "FRONTMATTER_DELIMITER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the +++ delimiter is consumed by the hand-written frontmatter token (README: frontmatter is highlighted as metadata, not Faber tokens).",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "TOML_LINES": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: frontmatter/TOML content is swallowed verbatim by the editor's single frontmatter token; no TOML structure is modeled.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "TOML_MARKER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: every +++-delimited sidecar section lexes as one frontmatter metadata token; per-section structure is deliberately not modeled.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "FABER_MARKER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token like every other +++ sidecar section (no fixture exercises a faber section yet)."
+    },
+    "FABER_TEST_MARKER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token like every other +++ sidecar section (no fixture exercises a faber test section yet)."
+    },
+    "STREAM_MARKER": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: stream sections lex as one frontmatter metadata token in the editor (no fixture exercises a stream section yet)."
+    },
+    "STREAM_LINES": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: stream-section content is swallowed verbatim by the editor's frontmatter token."
+    },
+    "ANNOTATION_NAME": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: annotation names are the editor's known-annotation vocabulary or identifier (build_annotation_rules in scripta/generate_grammar.py); spellings come from the Radix registry and locale packs, not from this row.",
+      "fixture": "fixtures/annotations.fab"
+    },
+    "ANNOTATION_FIELD_NAME": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: annotation field keys are annotation modifiers or identifiers in the editor's annotation_field rule; no dedicated field-name token.",
+      "fixture": "fixtures/annotations.fab"
+    },
+    "NON_NEWLINE_TOKEN": {
+      "disposition": "pending",
+      "note": "The editor's annotation rule models arguments explicitly and needs no catch-all token; editor-owned vs pending not yet settled."
+    },
+    "NO_NEWLINE": {
+      "disposition": "pending",
+      "note": "Upstream no-newline lexing guard (iace_guarded_expr); the editor has no equivalent lexing constraint. Not yet classified."
+    },
+    "fab_file": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the editor's start rule is a deliberately flat token stream and every +++-delimited sidecar section lexes as one frontmatter token; the upstream file-layout production is not modeled.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "frontmatter": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the whole frontmatter block is one hand-written metadata token; the upstream production is deliberately not lowered.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "toml_section": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "faber_section": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."
+    },
+    "faber_test_section": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."
+    },
+    "file_section": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the sidecar surface is owned by the editor's frontmatter token, not by structure.",
+      "note": "1.35 adds the sexp_ir/latex_explain/lean sidecar sections to this dispatch; the editor's frontmatter-token ownership covers them identically."
+    },
+    "stream_section": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: swallowed by the editor's frontmatter token; no per-section structure."
+    },
+    "program": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned recovery design: the editor's program rule is a flat repeat of annotations and tokens so one malformed construct cannot break highlighting of the rest; the upstream program structure is deliberately not lowered.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "regio_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "statement": {
+      "disposition": "pending",
+      "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."
+    },
+    "ad_handler_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "nondum_functio_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "statement_core": {
+      "disposition": "pending",
+      "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."
+    },
+    "binding_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "expr_stmt": {
+      "disposition": "pending",
+      "note": "Thin wrapper over the expression grammar; the expression root is scheduled for #11."
+    },
+    "block_stmt": {
+      "disposition": "pending",
+      "note": "Needed first by declaration bodies.",
+      "assigned": "#9"
+    },
+    "const_init": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "insere_expr": {
+      "disposition": "pending",
+      "note": "Const-initializer alternative.",
+      "assigned": "#9"
+    },
+    "name_slot": {
+      "disposition": "pending",
+      "note": "Shared with pattern surfaces; declarations first.",
+      "assigned": "#9"
+    },
+    "fixum_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "varia_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "sit_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "ref_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "array_destruct": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "object_destruct": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "functio_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "kernel_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "kernel_mode": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "param_list": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "generic_params": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "type_param_list": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "size_param_list": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "generic_param": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "size_param": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "generic_bound": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "contract_ref": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "generic_type_default": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "generic_size_default": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "call_type_args": {
+      "disposition": "pending",
+      "note": "Call-site type/size argument surface; not yet scheduled."
+    },
+    "call_type_arg": {
+      "disposition": "pending"
+    },
+    "call_size_arg": {
+      "disposition": "pending"
+    },
+    "dimension_tail": {
+      "disposition": "pending"
+    },
+    "parameter": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "func_modifier": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "callable_posture": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "return_clause": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "alternate_exit_clause": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "ergo_joint": {
+      "disposition": "pending"
+    },
+    "clausura_joint": {
+      "disposition": "pending"
+    },
+    "clausura_expr": {
+      "disposition": "pending"
+    },
+    "compact_clausura_expr": {
+      "disposition": "pending"
+    },
+    "clausura_signature": {
+      "disposition": "pending"
+    },
+    "fac_block": {
+      "disposition": "pending"
+    },
+    "clausura_legacy_expr": {
+      "disposition": "pending"
+    },
+    "clausura_params": {
+      "disposition": "pending"
+    },
+    "clausura_param": {
+      "disposition": "pending"
+    },
+    "genus_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "genus_member": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "nondum_method_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "genus_field_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "genus_const_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "field_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "functio_method_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: annotation structure is hand-owned (build_annotation_rules in scripta/generate_grammar.py) as at_sign + annotation_name + optional braced/argument list, deliberately abstracting every upstream annotation form for token highlighting.",
+      "fixture": "fixtures/annotations.fab",
+      "note": "1.35 adds the faber_annotation upstream form; still abstracted to at_sign + annotation_name + optional braced/arguments."
+    },
+    "annotation_name": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the editor's annotation_name is known-annotation-vocabulary-or-identifier, deliberately not the upstream ANNOTATION_NAME lexicon reference.",
+      "fixture": "fixtures/annotations.fab",
+      "note": "1.35 adds the 'fragment' literal alternative upstream; the editor keeps vocabulary-or-identifier."
+    },
+    "braced_annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the editor's braced_annotation rule owns the @ name { ... } structure by hand, comma/newline tolerant for recovery.",
+      "fixture": "fixtures/annotations.fab"
+    },
+    "annotation_field_list": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: field lists fold into the editor's braced_annotation/annotation_field rules; the upstream list production is not lowered.",
+      "fixture": "fixtures/annotations.fab"
+    },
+    "annotation_field": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the editor's annotation_field (modifier-or-identifier key, '=' then a token-level value) is deliberately looser than upstream for highlighting.",
+      "fixture": "fixtures/annotations.fab"
+    },
+    "annotation_sugar": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the editor's single annotation rule abstracts sugar and braced forms; no catch-all NON_NEWLINE_TOKEN run is modeled."
+    },
+    "nucleum_annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: abstracted by the editor's single hand-written annotation rule; the per-form production is deliberately not lowered."
+    },
+    "nucleum_sugar": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: covered by the editor's abstract annotation rule; the nucleum/tier words stay vocabulary tokens."
+    },
+    "nucleum_braced": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: covered by the editor's braced_annotation rule."
+    },
+    "nucleum_modifier": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the tier words lex as vocabulary tokens; no dedicated modifier structure. (1.35 dropped the 'fragment' modifier alternative.)"
+    },
+    "nucleum_tier": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: the tier words lex as vocabulary tokens; no dedicated structure."
+    },
+    "radix_annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: covered by the editor's abstract annotation rule; directive words keep token-level highlighting."
+    },
+    "radix_directive": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: directive words lex as vocabulary tokens inside the editor's abstract annotation arguments; the per-directive production is not lowered."
+    },
+    "ad_annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: covered by the editor's abstract annotation rule; the route string lexes as the editor's ascii_string token.",
+      "fixture": "fixtures/async-channel-device.fab"
+    },
+    "nondum_annotation": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned: sugar and braced forms are abstracted by the editor's single annotation rule."
+    },
+    "implendum_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "implendum_method_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "typus_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "ordo_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "enum_member": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "discretio_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "union_fields": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "union_member": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "variant": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "variant_fields": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "schema_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "schema_column": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "importa_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "importa_record": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "import_field_list": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "import_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "ex_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "visibilitas_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "nomen_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "ut_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "omnia_field": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "importa_sugar": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "import_target": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "publica": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "named_import": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "wildcard_import": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "selective_import": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "import_value_binding": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "type_annotation": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "concrete_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "union_hole_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "intersection_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "owned_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "base_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "failable_promissum_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "ratio_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "hole_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "qualified_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "type_head": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "type_arguments": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "type_argument": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "labeled_type_argument": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "range_argument": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "sized_range_argument": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "range_glyph": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "range_bound": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "width_type_sugar": {
+      "disposition": "pending",
+      "note": "Spellings already lex as builtin_type tokens (see WIDTH_MARKER and siblings); the structural composition is not scheduled."
+    },
+    "shape_suffix": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "figura": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "spelled_lift": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "lift_extent": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "figura_product": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "figura_primary": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "figura_list": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "function_type": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "type_list": {
+      "disposition": "pending",
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+    },
+    "si_stmt": {
+      "disposition": "pending"
+    },
+    "si_tail": {
+      "disposition": "pending"
+    },
+    "secus_clause": {
+      "disposition": "pending"
+    },
+    "arm": {
+      "disposition": "pending"
+    },
+    "else_arm": {
+      "disposition": "pending"
+    },
+    "dum_stmt": {
+      "disposition": "pending"
+    },
+    "itera_stmt": {
+      "disposition": "pending"
+    },
+    "itera_clause": {
+      "disposition": "pending"
+    },
+    "implied_range": {
+      "disposition": "pending"
+    },
+    "itera_binding": {
+      "disposition": "pending"
+    },
+    "apud_clause": {
+      "disposition": "pending"
+    },
+    "elige_stmt": {
+      "disposition": "pending"
+    },
+    "casu_elige_clause": {
+      "disposition": "pending"
+    },
+    "ceterum_clause": {
+      "disposition": "pending"
+    },
+    "discerne_stmt": {
+      "disposition": "pending"
+    },
+    "discriminants": {
+      "disposition": "pending"
+    },
+    "subject_path": {
+      "disposition": "pending"
+    },
+    "casu_variant_clause": {
+      "disposition": "pending"
+    },
+    "patterns": {
+      "disposition": "pending"
+    },
+    "pattern": {
+      "disposition": "pending"
+    },
+    "pattern_atom": {
+      "disposition": "pending"
+    },
+    "negated_number": {
+      "disposition": "pending"
+    },
+    "type_pattern": {
+      "disposition": "pending"
+    },
+    "ut_pattern": {
+      "disposition": "pending"
+    },
+    "pattern_binding": {
+      "disposition": "pending"
+    },
+    "custodi_stmt": {
+      "disposition": "pending"
+    },
+    "si_guard_clause": {
+      "disposition": "pending"
+    },
+    "ex_stmt": {
+      "disposition": "pending"
+    },
+    "extract_fields": {
+      "disposition": "pending"
+    },
+    "extract_field": {
+      "disposition": "pending"
+    },
+    "ceteri_field": {
+      "disposition": "pending"
+    },
+    "redde_stmt": {
+      "disposition": "pending"
+    },
+    "cede_stmt": {
+      "disposition": "pending"
+    },
+    "rumpe_stmt": {
+      "disposition": "pending"
+    },
+    "perge_stmt": {
+      "disposition": "pending"
+    },
+    "tacet_stmt": {
+      "disposition": "pending"
+    },
+    "iace_stmt": {
+      "disposition": "pending"
+    },
+    "iace_expr": {
+      "disposition": "pending"
+    },
+    "iace_guarded_expr": {
+      "disposition": "pending"
+    },
+    "cape_clause": {
+      "disposition": "pending"
+    },
+    "adfirma_stmt": {
+      "disposition": "pending"
+    },
+    "requirit_stmt": {
+      "disposition": "pending"
+    },
+    "reice_stmt": {
+      "disposition": "pending"
+    },
+    "expression": {
+      "disposition": "pending",
+      "note": "Expression root; the slice re-roots the precedence chain.",
+      "assigned": "#11"
+    },
+    "transfer": {
+      "disposition": "pending"
+    },
+    "value_marker": {
+      "disposition": "pending"
+    },
+    "assignment": {
+      "disposition": "pending"
+    },
+    "inc_dec_stmt": {
+      "disposition": "pending"
+    },
+    "place": {
+      "disposition": "pending"
+    },
+    "ternary": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "aut_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "et_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "equality": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "equality_tail": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "comparison": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "format_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "bitwise_or_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "bitwise_xor_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "bitwise_and_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "shift_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "range_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "range_tail": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "additive_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "multiplicative_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "vel_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "vel_rhs": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "vel_range_tail": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "unary_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "rounding_expr": {
+      "disposition": "pending",
+      "assigned": "#11"
+    },
+    "gradient_expr": {
+      "disposition": "pending"
+    },
+    "gradient_selection": {
+      "disposition": "pending"
+    },
+    "gradient_place": {
+      "disposition": "pending"
+    },
+    "cast_expr": {
+      "disposition": "pending"
+    },
+    "conversio_expr": {
+      "disposition": "pending"
+    },
+    "via_clause": {
+      "disposition": "pending"
+    },
+    "inline_default": {
+      "disposition": "pending"
+    },
+    "call_expr": {
+      "disposition": "pending"
+    },
+    "call_suffix": {
+      "disposition": "pending"
+    },
+    "member_suffix": {
+      "disposition": "editor-owned",
+      "reason": "Editor-owned ambiguity resolution: after . ?. !. the word is always an identifier (member_access + member_glyph; README, Member names), deliberately not the upstream suffix production; the row's index-suffix alternative has no editor structure.",
+      "fixture": "fixtures/locale-en.fab"
+    },
+    "transpose_suffix": {
+      "disposition": "pending"
+    },
+    "optional_suffix": {
+      "disposition": "pending",
+      "note": "Only the member-name form (?. / !.) is editor-owned via member_access; the index/call suffix forms are not modeled."
+    },
+    "non_null_suffix": {
+      "disposition": "pending",
+      "note": "Only the member-name form (?. / !.) is editor-owned via member_access; the index/call suffix forms are not modeled."
+    },
+    "argument_list": {
+      "disposition": "pending"
+    },
+    "argument": {
+      "disposition": "pending"
+    },
+    "call_marker": {
+      "disposition": "pending"
+    },
+    "template_argument": {
+      "disposition": "pending"
+    },
+    "literal": {
+      "disposition": "pending",
+      "note": "Spellings mostly lex at token level (number/string tokens; the boolean bucket; nulla as keyword_other) but no literal tree is modeled and the pi/epsilon glyphs have no token; not yet classified."
+    },
+    "regex_literal": {
+      "disposition": "pending",
+      "note": "No regex token in the editor grammar (operator/identifier fallback); see REGEX_TYPE_WORD and REGEX_BODY."
+    },
+    "primary": {
+      "disposition": "pending"
+    },
+    "ad_expr": {
+      "disposition": "pending"
+    },
+    "ad_opener": {
+      "disposition": "pending"
+    },
+    "array_literal": {
+      "disposition": "pending"
+    },
+    "array_element_list": {
+      "disposition": "pending"
+    },
+    "array_element": {
+      "disposition": "pending"
+    },
+    "iuncta_expr": {
+      "disposition": "pending"
+    },
+    "json_literal": {
+      "disposition": "pending",
+      "note": "JSON members also appear inside typed constructors.",
+      "assigned": "#10"
+    },
+    "json_member": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "typed_constructor": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "field_list": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "field_init": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "field_key": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "construction_source": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "json_value": {
+      "disposition": "pending",
+      "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned."
+    },
+    "json_object": {
+      "disposition": "pending"
+    },
+    "json_array": {
+      "disposition": "pending"
+    },
+    "json_string": {
+      "disposition": "pending"
+    },
+    "json_number": {
+      "disposition": "pending"
+    },
+    "finge_expr": {
+      "disposition": "pending",
+      "assigned": "#10"
+    },
+    "qualified_ident": {
+      "disposition": "pending"
+    },
+    "praefixum_expr": {
+      "disposition": "pending"
+    },
+    "scriptum_expr": {
+      "disposition": "pending"
+    },
+    "lege_expr": {
+      "disposition": "pending"
+    },
+    "reducta_expr": {
+      "disposition": "pending"
+    },
+    "reducta_op": {
+      "disposition": "pending"
+    },
+    "reducta_source": {
+      "disposition": "pending"
+    },
+    "implied_range_tight": {
+      "disposition": "pending"
+    },
+    "reducta_group": {
+      "disposition": "pending"
+    },
+    "group_key": {
+      "disposition": "pending"
+    },
+    "reducta_body": {
+      "disposition": "pending"
+    },
+    "scan_expr": {
+      "disposition": "pending"
+    },
+    "scan_op": {
+      "disposition": "pending"
+    },
+    "scan_group": {
+      "disposition": "pending"
+    },
+    "scan_order_clause": {
+      "disposition": "pending"
+    },
+    "sort_expr": {
+      "disposition": "pending"
+    },
+    "sort_direction": {
+      "disposition": "pending"
+    },
+    "sort_body": {
+      "disposition": "pending"
+    },
+    "filum_clause": {
+      "disposition": "pending"
+    },
+    "capta_expr": {
+      "disposition": "pending"
+    },
+    "object_pattern": {
+      "disposition": "pending"
+    },
+    "pattern_property": {
+      "disposition": "pending"
+    },
+    "array_pattern": {
+      "disposition": "pending"
+    },
+    "array_pattern_element": {
+      "disposition": "pending"
+    },
+    "nota_stmt": {
+      "disposition": "pending"
+    },
+    "entry_header": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "incipit_stmt": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "probandum_decl": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "probandum_body": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "proba_stmt": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "proba_modifier": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "praepara_block": {
+      "disposition": "pending",
+      "assigned": "#9"
+    },
+    "fac_stmt": {
+      "disposition": "pending"
+    },
+    "fac_modifier": {
+      "disposition": "pending"
+    },
+    "COMPLEX_WIDTH_SUGAR": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending lexicon terminal for the 1.35 complex width sugar (cf32/cf64); not yet classified."
+    },
+    "LATEX_EXPLAIN_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (latex_explain); not yet classified."
+    },
+    "LATEX_EXPLAIN_LINES": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (latex_explain); not yet classified."
+    },
+    "SEXP_HIR_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (sexp_ir); not yet classified."
+    },
+    "SEXP_MIR_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (sexp_ir); not yet classified."
+    },
+    "SEXP_KIR_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (sexp_ir); not yet classified."
+    },
+    "SEXP_IR_LINES": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (sexp_ir); not yet classified."
+    },
+    "LEAN_MODEL_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (lean); not yet classified."
+    },
+    "LEAN_PROOF_MARKER": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (lean); not yet classified."
+    },
+    "LEAN_LINES": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (capture-pending/lexicon); capture-pending sidecar section terminal (lean); not yet classified."
+    },
+    "policy_param_list": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "float_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "decimal_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "signed_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "unsigned_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "bits_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "word_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "page_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "policy_param": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "generic_policy_domain": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); generic parameter family; not yet classified."
+    },
+    "generic_policy_default": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); generic parameter family; not yet classified."
+    },
+    "policy_arg": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "callable_purity": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); callable purity modifier; not yet classified."
+    },
+    "faber_annotation": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new faber annotation form; not yet classified."
+    },
+    "faber_directive": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); faber directive comment family; not yet classified."
+    },
+    "faber_deprecated_directive": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); faber directive comment family; not yet classified."
+    },
+    "faber_diagnostic_directive": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); faber directive comment family; not yet classified."
+    },
+    "faber_diagnostic_target": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); faber directive comment family; not yet classified."
+    },
+    "implendum_size_decl": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); implendum (trait) declaration family; not yet classified."
+    },
+    "param_int_type": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "param_float_type": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "param_decimal_type": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "param_bits_type": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+    },
+    "bounded_text_type": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); bounded text type annotation; not yet classified."
+    },
+    "statement_body": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); statement structure family; not yet classified."
+    },
+    "unbounded_range": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); range expression family; not yet classified."
+    },
+    "exspecta_stmt": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new 1.35 async/await family (await statement); not yet classified."
+    },
+    "await_rhs": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (planned/rewrite); new 1.35 async/await family (await binding RHS); not yet classified."
+    },
+    "siste_stmt": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new 1.35 statement family; not yet classified."
+    },
+    "conversio_tail": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); conversion expression tail; not yet classified."
+    },
+    "imaginary_suffix": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); imaginary literal suffix (lexical); not yet classified."
+    },
+    "mapa_expr": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); mapa (collection transform) expression; not yet classified."
+    },
+    "reducta_head": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); reducta (reduction) expression family; not yet classified."
+    },
+    "carried_reducta_expr": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); reducta (reduction) expression family; not yet classified."
+    },
+    "sexp_ir_section": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new sidecar section structure; not yet classified."
+    },
+    "latex_explain_section": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new sidecar section structure; not yet classified."
+    },
+    "lean_section": {
+      "disposition": "pending",
+      "note": "New upstream row at the 1.35 pin (live/rewrite); new sidecar section structure; not yet classified."
+    }
   }
 }

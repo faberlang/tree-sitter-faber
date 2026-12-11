@@ -37,7 +37,7 @@ fn caller(bool flag) async → int {
 }
 
 # Handler identity: `@ call` names the route the handler serves.
-@ call 'numeri:bis'
+@ answer 'numeri:bis'
 fn bis(int n) → int {
     return n * 2
 }

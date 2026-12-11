@@ -184,15 +184,15 @@
       "match": "[A-Za-z_][A-Za-z0-9_]*"
     },
     "keyword-control": {
-      "match": "\\b(argumenta|continue|discerne|incipiet|requirit|adfirma|ceterum|custodi|default|incipit|require|assert|reject|return|switch|break|capta|catch|elige|guard|itera|match|panic|perge|redde|reice|rumpe|secus|tacet|throw|while|apud|args|call|cape|case|casu|elif|else|ergo|iace|main|mori|pass|then|trap|dum|fac|for|sin|ad|at|do|if|si)\\b",
+      "match": "\\b(argumenta|continue|discerne|requirit|adfirma|ceterum|custodi|default|incipit|require|assert|reject|return|switch|break|capta|catch|elige|guard|itera|match|panic|perge|redde|reice|rumpe|secus|tacet|throw|while|apud|args|call|cape|case|casu|elif|else|ergo|iace|main|mori|pass|then|trap|when|dum|fac|for|sin|ubi|ad|at|do|if|si)\\b",
       "name": "keyword.control.faber"
     },
     "keyword-declaration": {
-      "match": "\\b(discretio|implendum|interface|magnitudo|protected|immutata|internal|optional|optiones|protecta|readonly|columna|functio|generis|importa|interna|options|privata|private|publica|ceteri|column|errata|errors|exitus|import|iuncta|public|schema|sponte|static|throws|class|const|fixum|genus|iacit|tuple|typus|union|varia|enum|exit|ordo|rest|size|type|let|mut|sit|fn)\\b",
+      "match": "\\b(discretio|implendum|interface|magnitudo|protected|immutata|internal|optional|optiones|protecta|readonly|captura|capture|columna|functio|generis|importa|interna|options|privata|private|publica|ceteri|column|errata|errors|exitus|import|iuncta|pagina|public|schema|sponte|static|throws|verbum|class|const|fixum|genus|iacit|purus|tuple|typus|union|varia|bits|enum|exit|ordo|page|pure|rest|size|type|word|let|mut|sit|fn)\\b",
       "name": "keyword.declaration.faber"
     },
     "keyword-other": {
-      "match": "\\b(async_teardown|expect_failure|async_setup|postparabit|praeparabit|conversion|implements|conversio|exclusive|generator|inclusive|operandus|praefixum|probandum|variandum|clausura|coalesce|comptime|describe|eligible|exemplum|figendum|fragilis|fragment|gregatim|imperium|postpara|praepara|scriptum|solum_in|teardown|temporis|wrapping|erratur|futurum|intutus|machina|modulus|nucleum|only_in|tacebit|timeout|variant|device|format|futura|idonea|implet|insere|lambda|lineam|metior|nondum|omitte|reddet|repeat|repete|scribe|sparge|spread|vertex|async|await|batch|bench|debug|embed|fient|finge|fiunt|flaky|laxus|nihil|nulla|omnia|optio|penes|print|proba|radix|range|setup|solum|usque|verte|write|yield|ante|axis|cede|copy|fiet|from|lege|line|mone|none|nota|null|only|read|self|skip|step|test|todo|vide|warn|all|and|aut|cli|ego|est|non|not|own|per|ref|tag|vel|via|ab|as|de|et|ex|in|is|or|ut)\\b",
+      "match": "\\b(async_teardown|expect_failure|async_setup|postparabit|praeparabit|conversion|implements|conversio|exclusive|generator|inclusive|operandus|praefixum|probandum|clausura|coalesce|comptime|describe|eligible|exemplum|exspecta|fragilis|fragment|gregatim|imperium|postpara|praepara|scriptum|solum_in|teardown|temporis|wrapping|erratur|futurum|intutus|machina|modulus|nucleum|only_in|timeout|variant|device|format|futura|idonea|implet|insere|lambda|lineam|metior|nondum|omitte|repeat|repete|scribe|sparge|spread|async|await|batch|bench|debug|embed|faber|finge|fiunt|flaky|laxus|nihil|nulla|omnia|optio|penes|print|proba|radix|range|setup|solum|usque|verte|write|yield|ante|axis|cede|copy|fiet|from|lege|line|mone|none|nota|null|only|read|self|skip|step|test|todo|vide|warn|all|and|aut|cli|ego|own|per|ref|tag|vel|via|ab|as|de|et|ex|in|or|ut)\\b",
       "name": "keyword.other.faber"
     },
     "boolean-literal": {
@@ -200,11 +200,11 @@
       "name": "constant.language.boolean.faber"
     },
     "builtin-type": {
-      "match": "\\b(intervallum|saturating|promissum|saturatus|bivalens|cursor_t|iterator|trapping|channel|exactus|fractus|ignotum|instans|instant|littera|numerus|numquam|promise|tabulae|unknown|cursor|ledger|matrix|record|series|sparsa|sparse|string|tabula|tensor|textus|vacuum|vector|ascii|copia|float|lista|never|queue|ratio|regex|sermo|stack|vacua|valor|bool|char|json|lf16|lf32|lf64|li16|li32|li64|list|lu16|lu32|lu64|mf16|mf32|mf64|mi16|mi32|mi64|mu16|mu32|mu64|sf16|sf32|sf64|si16|si32|si64|su16|su32|su64|tf16|tf32|tf64|ti16|ti32|ti64|tu16|tu32|tu64|unio|vf16|vf32|vf64|vi16|vi32|vi64|void|vu16|vu32|vu64|f16|f32|f64|i16|i32|i64|int|li8|lu8|map|mi8|mu8|set|si8|su8|ti8|tu8|u16|u32|u64|vi8|vu8|i8|u8)\\b",
+      "match": "\\b(intervallum|insignatus|saturating|complexus|decimalis|promissum|quidlibet|saturatus|bivalens|cursor_t|iterator|objectum|signatus|trapping|unsigned|channel|complex|decimal|exactus|fractus|ignotum|instans|instant|littera|numerus|numquam|paginae|promise|tabulae|unknown|cursor|ledger|matrix|object|record|series|signed|sparsa|sparse|string|tabula|tensor|textus|vacuum|vector|ascii|copia|float|lb128|lb256|lb512|lbf16|li128|li256|li512|lista|lu128|lu256|lu512|mbf16|mi128|mi256|mi512|mu128|mu256|mu512|never|pages|queue|ratio|regex|sbf16|sermo|si128|si256|si512|stack|su128|su256|su512|tbf16|ti128|ti256|ti512|tu128|tu256|tu512|valor|vbf16|verba|vi128|vi256|vi512|vu128|vu256|vu512|words|b128|b256|b512|bf16|bool|cf32|cf64|char|heap|i128|i256|i512|json|lb16|lb32|lb64|ld64|lf16|lf32|lf64|li16|li32|li64|list|lu16|lu32|lu64|md64|mf16|mf32|mf64|mi16|mi32|mi64|mu16|mu32|mu64|sd64|sf16|sf32|sf64|si16|si32|si64|su16|su32|su64|td64|tf16|tf32|tf64|ti16|ti32|ti64|tu16|tu32|tu64|u128|u256|u512|vd64|vf16|vf32|vf64|vi16|vi32|vi64|void|vu16|vu32|vu64|any|b16|b32|b64|d64|f16|f32|f64|i16|i32|i64|int|lb8|li8|lu8|map|mi8|mu8|set|si8|su8|ti8|tu8|u16|u32|u64|vi8|vu8|b8|i8|u8)\\b",
       "name": "support.type.builtin.faber"
     },
     "annotation-name": {
-      "match": "\\b(conversion|conversio|operandus|protected|commands|imperium|protecta|unstable|command|imperia|operand|privata|private|publica|version|cursor|futura|future|nondum|option|public|rename|versio|vertex|optio|radix|verte|json|cli)\\b",
+      "match": "\\b(conversion|conversio|operandus|protected|commands|imperium|protecta|unstable|command|imperia|operand|privata|private|publica|version|cursor|futura|future|nondum|option|public|rename|versio|vertex|faber|optio|radix|verte|json|cli)\\b",
       "name": "entity.other.attribute-name.faber"
     },
     "annotation-modifier": {
@@ -212,7 +212,7 @@
       "name": "variable.parameter.faber"
     },
     "operators": {
-      "match": "(!\\(|!\\.|!\\[|\\?\\(|\\?\\.|\\?\\[|!|%|\\*|\\+|\\-|\\.|/|<|=|>|\\?|@|¬|¶|·|×|÷|ᵀ|‥|…|←|↑|→|↓|↢|↤|↦|⇇|⇐|⇒|⇜|⇥|∇|∈|∉|√|∛|∜|∧|∨|∩|∪|∴|∷|≅|≇|≈|≉|≡|≢|≤|≥|≺|≻|⊗|⊘|⊙|⊜|⊥|⊻|⌈|⌉|⌊|⌋|✓|✗|⤒|⤓)",
+      "match": "(!\\(|!\\.|!\\[|\\?\\(|\\?\\.|\\?\\[|!|%|\\*|\\+|\\-|\\.|/|<|=|>|\\?|@|¬|¶|×|÷|‥|…|⁇|←|↑|→|↓|↞|↠|↢|↤|↦|⇇|⇐|⇒|⇜|⇥|∀|∃|∇|∈|∉|∏|∑|√|∛|∜|∧|∨|∩|∪|∴|∷|∼|≅|≇|≈|≉|≡|≢|≺|≻|≼|≽|⊂|⊃|⊆|⊇|⊏|⊐|⊑|⊒|⊓|⊔|⊗|⊘|⊙|⊥|⊨|⊭|⊻|⋅|⌈|⌉|⌊|⌋|✓|✗)",
       "name": "keyword.operator.faber"
     }
   }

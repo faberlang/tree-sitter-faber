@@ -6,19 +6,19 @@ locale = "la"
 
 functio salve() → vacuum {
     varia numerus count ← 0
-    count ↤ "42"
+    count ↤ "42" ⊥ 0
     nota count
 
-    fixum numerus typed ↤ "7"
-    nota typed
+    sit numerus conversa ↤ "7" ⊥ 0
+    nota conversa
 
     varia numerus recovered ← 0
-    recovered ↤ "x" ⇥ 0
+    recovered ↤ "x" ⊥ 0
     nota recovered
 
     varia numerus a ← 0
     varia numerus b ← 0
-    a ↤ b ↤ "42"
+    a ↤ b ↤ "42" ⊥ 0
     nota a
     nota b
 }
