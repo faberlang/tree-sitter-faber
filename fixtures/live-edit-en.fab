@@ -1,0 +1,37 @@
++++
+locale = "en"
++++
+# Live-edit highlight fixture (locale = "en"): what an editor sees
+# mid-keystroke. Every state below is a truncated or broken prefix of
+# fixtures/geometry-en.fab — torn declarations, unterminated blocks, dangling
+# operators, partial identifiers, blank lines. The parser must keep token
+# highlighting alive on each state without crashing the contract check.
+
+# state: partial identifier after `let`
+let Po
+
+# state: incomplete type-first declaration, no initializer yet
+let Point mid
+
+# state: torn annotation name
+@ pub
+
+# state: declaration waiting on its initializer
+let f32 x ←
+
+# state: dangling binary operator at end of line
+let f32 y ← x *
+
+# state: open bracket waiting for an index
+let Point head ← pts[
+
+# state: unterminated fn block (closing brace not typed yet)
+fn torn(Segment s) → f32 {
+    let f32 dx ← s.b.x - s.a.x
+
+# state: unterminated main block with an empty line inside it
+main {
+    let Point corner ← Point { x = 3.0, y = 4.0 }
+
+    corner.y ← corner.y + 1
+

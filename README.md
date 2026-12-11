@@ -353,6 +353,18 @@ each (and member names after `.`) to their expected node kinds, because the Radi
 side of the comparison is classified from the same vocabulary the grammar is
 generated from and cannot detect a spelling that silently stopped being a keyword.
 
+`fixtures/geometry-en.fab` and `fixtures/geometry-la.fab` cover the same
+geometry surface in both reader locales: type-first declarations, an `@`
+annotation, record literals, field access, and the Unicode operators geometry
+code leans on. `fixtures/live-edit-en.fab` holds mid-keystroke states (torn
+declarations, dangling operators, unterminated blocks, partial identifiers,
+blank lines) that must keep token highlighting alive without erroring the
+parser. For these fixtures the contract additionally asserts highlight-query
+captures: each expected `(capture, token)` pair (for example `keyword` on `fn`,
+`operator` on `←`) must be produced by both `queries/highlights.scm` and
+`languages/faber/highlights.scm`, so a regressing query or keyword table loses
+highlighting here visibly.
+
 `npm run test:corpus-derived` isolates that fixture when narrowing a regression.
 `npm run audit:corpus` runs the first sorted corpus sample from the checkout's `corpus/`
 (`../radix/corpus` by default) or `FABER_CORPUS_ROOT`; it is broader optional validation before expanding the

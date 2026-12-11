@@ -805,6 +805,63 @@ LOCALE_FIXTURE_EXPECTATIONS = {
         "bivalens": "builtin_type",
         "vacuum": "builtin_type",
     },
+    # English geometry: type-first declarations, annotations, record literals,
+    # field access and the Unicode operators geometry code leans on.
+    "geometry-en.fab": {
+        "fn": "keyword_declaration",
+        "class": "keyword_declaration",
+        "let": "keyword_declaration",
+        "mut": "keyword_declaration",
+        "const": "keyword_declaration",
+        "import": "keyword_declaration",
+        "return": "keyword_control",
+        "if": "keyword_control",
+        "else": "keyword_control",
+        "for": "keyword_control",
+        "main": "keyword_control",
+        "and": "keyword_other",
+        "from": "keyword_other",
+        "null": "keyword_other",
+        "none": "keyword_other",
+        "coalesce": "keyword_other",
+        "int": "builtin_type",
+        "f32": "builtin_type",
+        "bool": "builtin_type",
+        "string": "builtin_type",
+        "void": "builtin_type",
+        "list": "builtin_type",
+    },
+    # Latin representative of the same geometry surface through the la pack.
+    "geometry-la.fab": {
+        "functio": "keyword_declaration",
+        "genus": "keyword_declaration",
+        "sit": "keyword_declaration",
+        "varia": "keyword_declaration",
+        "fixum": "keyword_declaration",
+        "redde": "keyword_control",
+        "si": "keyword_control",
+        "secus": "keyword_control",
+        "itera": "keyword_control",
+        "incipit": "keyword_control",
+        "nota": "keyword_other",
+        "et": "keyword_other",
+        "vel": "keyword_other",
+        "ante": "keyword_other",
+        "via": "keyword_other",
+        "nulla": "keyword_other",
+        "nihil": "keyword_other",
+        "numerus": "builtin_type",
+        "bivalens": "builtin_type",
+        "lista": "builtin_type",
+        "f32": "builtin_type",
+    },
+    # Mid-keystroke states: tokens must stay classified while the parse is
+    # still incomplete (torn declarations, dangling operators, open blocks).
+    "live-edit-en.fab": {
+        "let": "keyword_declaration",
+        "fn": "keyword_declaration",
+        "main": "keyword_control",
+    },
 }
 
 # (fixture, member word): the word after `.` must stay a plain identifier even
@@ -814,6 +871,88 @@ LOCALE_MEMBER_EXPECTATIONS = {
     "async-channel-device-en.fab": (),
     "locale-en.fab": ("map", "set"),
     "locale-la.fab": ("map", "valor"),
+    "geometry-en.fab": ("map",),
+    "geometry-la.fab": (),
+    "live-edit-en.fab": (),
+}
+
+# (fixture, capture, text): each highlight query file must produce this
+# capture on this exact token text. The kind pins above guard the parse side
+# (word still lexes as the expected node); these guard the query side (the
+# node still maps to the capture editors consume).
+FIXTURE_CAPTURE_EXPECTATIONS = {
+    "geometry-en.fab": [
+        ("keyword", "fn"),
+        ("keyword", "class"),
+        ("keyword", "let"),
+        ("keyword", "mut"),
+        ("keyword", "const"),
+        ("keyword", "return"),
+        ("keyword", "if"),
+        ("keyword", "else"),
+        ("keyword", "for"),
+        ("keyword", "main"),
+        ("keyword", "and"),
+        ("keyword", "import"),
+        ("keyword", "null"),
+        ("keyword", "coalesce"),
+        ("type.builtin", "int"),
+        ("type.builtin", "f32"),
+        ("type.builtin", "bool"),
+        ("type.builtin", "string"),
+        ("type.builtin", "void"),
+        ("type.builtin", "list"),
+        ("operator", "←"),
+        ("operator", "→"),
+        ("operator", "⇇"),
+        ("operator", "↤"),
+        ("operator", "≡"),
+        ("operator", "≢"),
+        ("operator", "≻"),
+        ("operator", "≺"),
+        ("operator", "∈"),
+        ("operator", "‥"),
+        ("operator", "÷"),
+        ("operator", "⊥"),
+        ("operator", "∪"),
+        ("operator", "∴"),
+        ("attribute", "public"),
+        ("attribute", "unstable"),
+        ("number", "3.0"),
+        ("string", "\"§\\n\""),
+        ("variable", "origin"),
+    ],
+    "geometry-la.fab": [
+        ("keyword", "functio"),
+        ("keyword", "genus"),
+        ("keyword", "sit"),
+        ("keyword", "varia"),
+        ("keyword", "fixum"),
+        ("keyword", "redde"),
+        ("keyword", "si"),
+        ("keyword", "secus"),
+        ("keyword", "itera"),
+        ("keyword", "incipit"),
+        ("keyword", "nota"),
+        ("keyword", "et"),
+        ("keyword", "vel"),
+        ("type.builtin", "numerus"),
+        ("type.builtin", "bivalens"),
+        ("type.builtin", "lista"),
+        ("operator", "←"),
+        ("operator", "↦"),
+        ("operator", "≻"),
+        ("attribute", "publica"),
+        ("attribute", "nondum"),
+    ],
+    "live-edit-en.fab": [
+        ("keyword", "let"),
+        ("keyword", "fn"),
+        ("keyword", "main"),
+        ("operator", "←"),
+        ("operator", "*"),
+        ("punctuation.bracket", "{"),
+    ],
 }
 
 
@@ -836,6 +975,50 @@ def check_locale_fixtures() -> list[str]:
         for word, kind in expected.items():
             if kind not in seen.get(word, set()):
                 issues.append(f"{name}: {word!r} expected as {kind}, got {sorted(seen.get(word, set())) or 'absent'}")
+    return issues
+
+
+CAPTURE_LINE_PATTERN = re.compile(
+    r"capture: (?:\d+ - )?([A-Za-z][\w.]*), start: \(\d+, \d+\), end: \(\d+, \d+\), text: `(.*)`"
+)
+
+
+def check_highlight_captures() -> list[str]:
+    """Assert the highlight queries capture discriminating tokens by name.
+
+    check_locale_fixtures pins the parse side (a word must still lex as the
+    expected node kind); this pins the query side: the capture names editors
+    consume must still fire on the token that needs them, in both copies of
+    the highlights query.
+    """
+    issues: list[str] = []
+    for name, expected in FIXTURE_CAPTURE_EXPECTATIONS.items():
+        path = REPO_ROOT / "fixtures" / name
+        if not path.is_file():
+            issues.append(f"missing capture fixture {name}")
+            continue
+        for query_path in HIGHLIGHT_QUERY_PATHS:
+            if not query_path.is_file():
+                issues.append(f"missing highlight query file {query_path.relative_to(REPO_ROOT)}")
+                continue
+            try:
+                proc = run_highlight_query(query_path, [path])
+            except subprocess.CalledProcessError as err:
+                issues.append(
+                    f"{name}: {query_path.relative_to(REPO_ROOT)} failed query validation: "
+                    f"{summarize_process_output(err.stdout, err.stderr)}"
+                )
+                continue
+            seen: set[tuple[str, str]] = set()
+            for line in proc.stdout.splitlines():
+                match = CAPTURE_LINE_PATTERN.search(line)
+                if match:
+                    seen.add((match.group(1), match.group(2)))
+            for capture, text in expected:
+                if (capture, text) not in seen:
+                    issues.append(
+                        f"{name}: {query_path.relative_to(REPO_ROOT)} produced no {capture} capture for {text!r}"
+                    )
     return issues
 
 
@@ -951,6 +1134,7 @@ def main() -> int:
     issues.extend(check_textmate_annotation_scopes())
     issues.extend(check_vocabulary_contract())
     issues.extend(check_locale_fixtures())
+    issues.extend(check_highlight_captures())
 
     if issues:
         print("highlight contract failures:")

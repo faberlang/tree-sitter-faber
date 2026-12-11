@@ -1,0 +1,74 @@
++++
+locale = "la"
++++
+# Latin geometry highlight fixture (locale = "la"): the same geometry surface
+# as fixtures/geometry-en.fab through the Latin reader pack — functio, genus,
+# sit, varia, fixum, si/secus, redde, itera/ante, incipit, nota, et, vel,
+# publica/nondum annotations, verum/falsum, numerus/textus/bivalens/vacuum,
+# lista, nulla/nihil, and the ↦ conversion with via floor ⊥ 0. Derived from
+# radix/corpus concept/membrum/membrum.fab and fixtures/locale-la.fab.
+
+@ publica
+genus Punctum {
+    varia f32 x
+    varia f32 y
+}
+
+@ publica
+genus Segmentum {
+    varia Punctum a
+    varia Punctum b
+}
+
+functio longitudo_quadrata(Segmentum s) → f32 {
+    sit f32 dx ← s.b.x - s.a.x
+    sit f32 dy ← s.b.y - s.a.y
+    redde dx * dx + dy * dy
+}
+
+functio media_x(Segmentum s) → f32 {
+    redde (s.a.x + s.b.x) ÷ 2.0
+}
+
+functio parva(Segmentum s, f32 finis) → bivalens {
+    redde finis ≻ longitudo_quadrata(s)
+}
+
+functio index_retis(Punctum p) → numerus {
+    redde p.x ↦ numerus via floor ⊥ 0
+}
+
+@ nondum "schema tantum: forma normalis nondum adest"
+functio unitas(Punctum p) → Punctum
+
+functio ultra(Segmentum s, f32 finis) → f32 ∪ nihil {
+    si s.a.x ≻ finis {
+        redde s.a.x
+    }
+    redde nulla
+}
+
+incipit {
+    fixum f32 gradus_retis = 4.0
+    sit Punctum origo ← Punctum { x = 0.0, y = 0.0 }
+    sit Punctum angulus ← Punctum { x = 3.0, y = 4.0 }
+    sit Segmentum latus ← Segmentum { a ← origo, b ← angulus }
+    nota "§\n"(longitudo_quadrata(latus))
+    nota "§\n"(media_x(latus))
+    sit bivalens parva_res ← parva(latus, 6.0)
+    sit bivalens distincta ← origo.x ≢ angulus.x
+    sit bivalens intus ← angulus.x ∈ [0.0, 3.0, 6.0]
+    nota "§\n"(parva_res et distincta et intus)
+    sit f32 ∪ nihil ultra_res ← ultra(latus, 1.0)
+    nota "§\n"(ultra_res vel 0.0)
+    sit lista<Punctum> puncta ← [origo, angulus]
+    sit lista<Punctum> prima ← puncta[0 ‥ 1]
+    itera ante 2 sit i {
+        nota "§\n"(index_retis(puncta[i]))
+    }
+    si distincta et intus {
+        nota "§\n"(angulus)
+    } secus {
+        nota "§\n"(origo)
+    }
+}
