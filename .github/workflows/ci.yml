@@ -1,0 +1,91 @@
+# Reproducible parser and highlight CI (issue #5).
+#
+# A clean runner installs pinned tooling, fetches the pinned public Faber
+# release binary as the highlight-contract oracle (sha256-verified), and gates
+# on: vocabulary/grammar.jsonl validation, regenerate-is-a-no-op (fails on
+# stale generated artifacts; self-tested below), the highlight contract against
+# the pinned oracle, highlight-query copy identity, and error-free fixture
+# parses.
+#
+# Deliberately NOT gated here:
+# - `check:pin-drift` — `extension.toml rev == HEAD` is unsatisfiable on a
+#   pre-merge branch; pin maintenance belongs to the release slice (#6).
+# - `audit:corpus` — broader optional validation; the known, intentionally
+#   unfixed highlighting gaps (see README) must not block CI.
+# - A scheduled upstream updater — issue #13.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned tree-sitter-cli (package-lock.json)
+        run: npm ci
+
+      - name: Restore pinned upstream inputs and release oracle caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            .faber-pin
+            .faber-bin
+          key: faber-pins-v1-${{ runner.os }}-${{ hashFiles('scripta/radix_vocab.py', 'scripta/faber_release.py') }}
+
+      - name: Fetch and verify pinned Faber release oracle
+        run: npm run fetch:oracle
+
+      - name: Vocabulary and grammar.jsonl validation
+        run: npm run test:vocab
+
+      - name: Grammar coverage inventory matches pinned rows and generator
+        run: npm run check:inventory
+
+      - name: Regeneration is a no-op (stale generated artifacts fail)
+        run: npm run check:regen-noop
+
+      - name: Self-test the stale-artifact gate (mutated artifact must go red)
+        run: |
+          printf '\n' >> src/grammar.json
+          if npm run check:regen-noop > stale-gate.log 2>&1; then
+            echo "::error::check:regen-noop did NOT fail on a mutated generated artifact"
+            exit 1
+          fi
+          echo "check:regen-noop went red on the mutated artifact as required:"
+          tail -n 5 stale-gate.log
+          git checkout -- src/grammar.json
+
+      - name: Highlight contract against the pinned release oracle
+        run: npm test
+
+      - name: Highlight query copies agree
+        run: npm run check:queries
+
+      - name: Fixtures parse without ERROR nodes
+        run: npm run test:parse

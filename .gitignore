@@ -6,3 +6,5 @@ grammars/faber/
 .DS_Store
 # Pinned upstream input cache (derived data, safe to delete)
 .faber-pin/
+# Pinned release oracle cache (derived data, safe to delete)
+.faber-bin/

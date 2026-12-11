@@ -8,10 +8,13 @@
     "test": "python3 scripta/check_highlight_contract.py",
     "test:corpus-derived": "python3 scripta/check_highlight_contract.py --file fixtures/corpus-derived.fab",
     "test:vocab": "python3 scripta/test_radix_vocab.py",
+    "test:parse": "python3 scripta/check_parse_fixtures.py",
     "audit:corpus": "python3 scripta/check_highlight_contract.py --corpus --limit 25",
+    "check:queries": "python3 scripta/check_query_copies.py",
     "check:pin-drift": "bash scripta/check_pin_drift.sh",
     "check:regen-noop": "bash scripta/check_regen_noop.sh",
-    "check:inventory": "python3 scripta/check_grammar_inventory.py"
+"check:inventory": "python3 scripta/check_grammar_inventory.py",
+    "fetch:oracle": "python3 scripta/faber_release.py"
   },
   "keywords": [
     "tree-sitter",
@@ -21,7 +24,7 @@
   "author": "Ian Zepp <ianzepp@gmail.com>",
   "license": "MIT OR Apache-2.0",
   "devDependencies": {
-    "tree-sitter-cli": "^0.24.7"
+    "tree-sitter-cli": "0.24.7"
   },
   "tree-sitter": [
     {

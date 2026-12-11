@@ -40,6 +40,41 @@ RAW_BASE_URL = f"https://raw.githubusercontent.com/{FABER_REPO}"
 # tests) to keep the cache out of the working tree.
 DEFAULT_PIN_CACHE_ROOT = REPO_ROOT / ".faber-pin"
 
+# The corpus sample the optional `--corpus` audit lexes (`audit:corpus` /
+# `check_highlight_contract.py --corpus`): exactly
+# `sorted(corpus.rglob("*.fab"))[:25]` at the pinned commit, fetched from the
+# same pinned commit through the same raw-URL cache as every other upstream
+# input, so no compiler checkout is needed. Advancing the pin means re-deriving
+# this list from the new commit in the same commit as the regenerated
+# artifacts.
+CORPUS_AUDIT_PATHS = (
+    "corpus/format/blocks.fab",
+    "corpus/format/calls.fab",
+    "corpus/format/comments.fab",
+    "corpus/format/compact-ergo.fab",
+    "corpus/format/empty-annotation-braces.fab",
+    "corpus/format/en-blank-lines.fab",
+    "corpus/format/en-class.fab",
+    "corpus/format/en-comments.fab",
+    "corpus/format/en-math-prefix-word.fab",
+    "corpus/format/en-member-blanks.fab",
+    "corpus/format/en-types.fab",
+    "corpus/format/fac-cape.fab",
+    "corpus/format/frontmatter.fab",
+    "corpus/format/item-annotations.fab",
+    "corpus/format/legacy-header-sections.fab",
+    "corpus/format/locale.fab",
+    "corpus/format/long-lines.fab",
+    "corpus/format/numeric-twins.fab",
+    "corpus/format/records.fab",
+    "corpus/format/reemit-closure-block-modifiers.fab",
+    "corpus/format/reemit-comment-and-blank-runs.fab",
+    "corpus/format/reemit-types-and-receivers.fab",
+    "corpus/format/width-10/protected-spans.fab",
+    "corpus/format/width-12/lists-and-annotations.fab",
+    "corpus/format/width-12/schema-columns.fab",
+)
+
 JSONL_PATH = "grammar/sources/grammar.jsonl"
 JSONL_SCHEMA = "faber-grammar/v1"
 SUPPORTED_GRAMMAR_GENERATION = 2
@@ -93,6 +128,32 @@ def fetch_pinned_sources(sha: str = PINNED_FABER_SHA) -> Path:
     for path in missing:
         content = _fetch_url(f"{RAW_BASE_URL}/{sha}/{path}")
         dest = cache / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        staging = dest.with_suffix(dest.suffix + ".part")
+        staging.write_bytes(content)
+        staging.replace(dest)
+    return cache
+
+
+def fetch_pinned_corpus(sha: str = PINNED_FABER_SHA) -> Path:
+    """Materialize the audited corpus sample under the pin cache; return its dir.
+
+    Same raw-URL fetch path and `<sha>/` cache layout as `fetch_pinned_sources`,
+    so the optional corpus audit needs no compiler checkout either.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise UpstreamInputError(
+            f"pinned Faber SHA {sha!r} is not a full 40-character commit SHA"
+        )
+    cache = pin_cache_root() / sha / "corpus"
+    missing = [
+        path
+        for path in CORPUS_AUDIT_PATHS
+        if not (pin_cache_root() / sha / path).is_file()
+    ]
+    for path in missing:
+        content = _fetch_url(f"{RAW_BASE_URL}/{sha}/{path}")
+        dest = pin_cache_root() / sha / path
         dest.parent.mkdir(parents=True, exist_ok=True)
         staging = dest.with_suffix(dest.suffix + ".part")
         staging.write_bytes(content)
