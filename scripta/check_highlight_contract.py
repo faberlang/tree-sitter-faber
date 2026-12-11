@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -13,9 +15,12 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
+from check_query_copies import check_query_copies_agree
+from faber_release import ReleaseBinaryError, pinned_faber_binary
+from radix_vocab import fetch_pinned_corpus
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RADIX_ROOT = REPO_ROOT.parent / "radix"
-DEFAULT_CORPUS_ROOT = REPO_ROOT.parent / "radix" / "corpus"
 TREE_SITTER_CLI = ("npx", "--yes", "tree-sitter-cli@0.24.7")
 HIGHLIGHT_QUERY_PATHS = (
     REPO_ROOT / "queries" / "highlights.scm",
@@ -133,30 +138,69 @@ def char_to_byte(source: str, index: int) -> int:
 def radix_root(explicit: Path | None) -> Path:
     if explicit is not None:
         return explicit.resolve()
-    env = __import__("os").environ.get("RADIX_ROOT")
+    env = os.environ.get("RADIX_ROOT")
     if env:
         return Path(env).resolve()
     return DEFAULT_RADIX_ROOT.resolve()
 
 
+def resolve_radix_binary(faber_bin: Path | None, radix_root_arg: Path | None) -> Path:
+    """Oracle binary resolution: --faber-bin/$FABER_BIN > checkout > release pin.
+
+    A maintainer `--radix-root`/`$RADIX_ROOT` checkout keeps working (the binary
+    is `<root>/target/debug/radix`, as before) but is never required: without
+    one, the oracle is the pinned public release binary from
+    `faber_release.py` (sha256-verified, cached under `.faber-bin/`).
+    """
+    if faber_bin is not None:
+        return faber_bin.resolve()
+    env_bin = os.environ.get("FABER_BIN")
+    if env_bin:
+        return Path(env_bin).resolve()
+    if radix_root_arg is not None or os.environ.get("RADIX_ROOT"):
+        binary = radix_root(radix_root_arg) / "target" / "debug" / "radix"
+        if not binary.is_file():
+            raise FileNotFoundError(
+                f"missing radix binary at {binary}; build with cargo build -p radix --bin radix "
+                "(or unset RADIX_ROOT to use the pinned public release oracle)"
+            )
+        return binary
+    return pinned_faber_binary()
+
+
 def corpus_root(explicit: Path | None) -> Path:
+    """Corpus sample resolution: explicit > $FABER_CORPUS_ROOT > checkout > pin.
+
+    Same precedence spirit as the binary: an explicit path or the maintainer
+    `$RADIX_ROOT` checkout wins; otherwise the audited corpus sample comes from
+    the pinned public export (`radix_vocab.CORPUS_AUDIT_PATHS`), so nothing in
+    CI reads a private checkout.
+    """
     if explicit is not None:
         return explicit.resolve()
-    env = __import__("os").environ.get("FABER_CORPUS_ROOT")
+    env = os.environ.get("FABER_CORPUS_ROOT")
     if env:
         return Path(env).resolve()
-    return DEFAULT_CORPUS_ROOT.resolve()
+    if os.environ.get("RADIX_ROOT"):
+        return radix_root(None) / "corpus"
+    pinned = fetch_pinned_corpus()
+    if not pinned.is_dir():
+        raise FileNotFoundError(f"missing pinned corpus directory: {pinned}")
+    return pinned
 
 
 def peel_frontmatter(source: str) -> tuple[str, int]:
     if not source.startswith("+++"):
         return source, 0
     lines = source.splitlines(keepends=True)
-    if not lines or lines[0].strip("\r\n") != "+++":
+    if not lines or not lines[0].startswith("+++"):
         return source, 0
+    # The opening delimiter may carry a language tag (`+++ toml`), and the
+    # closing one names the code language (`+++ faber`) — the compiler and the
+    # generated grammar both accept the tagged form (pinned corpus uses it).
     cursor = len(lines[0])
     for line in lines[1:]:
-        if line.strip("\r\n") == "+++":
+        if line.strip("\r\n").startswith("+++"):
             return source[cursor + len(line) :], cursor + len(line)
         cursor += len(line)
     return source, 0
@@ -251,12 +295,14 @@ def latin_keyword_spellings() -> tuple[set[str], set[str]]:
     """
     global _LATIN_KEYWORD_SPELLINGS
     if _LATIN_KEYWORD_SPELLINGS is None:
-        from radix_vocab import load_vocabulary
+        from radix_vocab import load_vocabulary, resolve_source_root
 
         # Mirror generate_grammar.py exactly: annotation names/modifiers are
         # NOT keyword rules in the grammar (they lex as annotation nodes and
         # normalize to `type_or_ident`, except visibility names).
-        vocab = load_vocabulary(radix_root(None))
+        # resolve_source_root: $RADIX_ROOT checkout when set, otherwise the
+        # pinned public export — never a private-checkout default path.
+        vocab = load_vocabulary(resolve_source_root(None))
         _LATIN_KEYWORD_SPELLINGS = (
             set(
                 vocab["keyword_control"]
@@ -279,15 +325,66 @@ def radix_kind_for_ident(text: str, span_text: str) -> str:
     return "identifier"
 
 
+DEFAULT_LEX_TIMEOUT_SECONDS = 15.0
+
+
+def lex_timeout_seconds() -> float:
+    raw = os.environ.get("FABER_LEX_TIMEOUT")
+    if not raw:
+        return DEFAULT_LEX_TIMEOUT_SECONDS
+    value = float(raw)  # ValueError propagates as a loud per-file issue
+    if value <= 0:
+        raise ValueError(f"FABER_LEX_TIMEOUT must be positive, got {raw!r}")
+    return value
+
+
+def kill_process_group(proc: subprocess.Popen) -> None:
+    """SIGKILL the whole process group (start_new_session makes pgid == pid)."""
+    try:
+        if hasattr(os, "killpg"):
+            os.killpg(proc.pid, signal.SIGKILL)
+        else:  # pragma: no cover - non-POSIX fallback
+            proc.kill()
+    except ProcessLookupError:
+        pass
+
+
 def run_radix_lex(radix_bin: Path, body: str) -> list[Leaf]:
-    proc = subprocess.run(
+    """Lex `body` with the oracle binary under a hard timeout.
+
+    The binary runs in its own process group so a hung `lex` (some compiler
+    checks hang on pathological inputs) cannot hang CI: on timeout the whole
+    group is SIGKILLed and the check fails with a clear message.
+    """
+    timeout = lex_timeout_seconds()
+    proc = subprocess.Popen(
         [str(radix_bin), "lex", "-"],
-        input=body,
-        check=True,
-        capture_output=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
+        start_new_session=True,
     )
-    payload = json.loads(proc.stdout)
+    try:
+        stdout, stderr = proc.communicate(input=body, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_process_group(proc)
+        proc.communicate()
+        raise RuntimeError(
+            f"{radix_bin.name} lex did not finish within {timeout:g}s; "
+            "its process group was killed because a hung lexer must not hang CI "
+            "(adjust with FABER_LEX_TIMEOUT)"
+        )
+    if proc.returncode != 0:
+        raise subprocess.CalledProcessError(
+            proc.returncode, [str(radix_bin), "lex", "-"], output=stdout, stderr=stderr
+        )
+    try:
+        payload = json.loads(stdout)
+    except json.JSONDecodeError as err:
+        raise RuntimeError(
+            f"{radix_bin.name} lex produced invalid JSON: {err}"
+        ) from err
 
     tokens = [
         token
@@ -1060,9 +1157,16 @@ def check_tree_sitter_temp_cleanup() -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--radix-root", type=Path, default=None)
+    parser.add_argument(
+        "--faber-bin",
+        type=Path,
+        default=None,
+        help="explicit oracle binary (default: $FABER_BIN, then a $RADIX_ROOT "
+        "checkout build, then the pinned public release binary)",
+    )
     parser.add_argument("--corpus-root", type=Path, default=None)
     parser.add_argument("--limit", type=int, default=25, help="max corpus files to check with --corpus")
-    parser.add_argument("--corpus", action="store_true", help="check radix/corpus instead of fixtures/")
+    parser.add_argument("--corpus", action="store_true", help="check the pinned public corpus sample instead of fixtures/")
     parser.add_argument("--file", type=Path, action="append", default=[], help="specific .fab file")
     parser.add_argument(
         "--self-test-temp-cleanup",
@@ -1086,15 +1190,20 @@ def main() -> int:
         print("error: run scripta/generate_grammar.py first", file=sys.stderr)
         return 1
 
-    radix_bin = radix_root(args.radix_root) / "target" / "debug" / "radix"
-    if not radix_bin.is_file():
-        print(f"error: missing radix binary at {radix_bin}; build with cargo build -p radix --bin radix", file=sys.stderr)
+    try:
+        radix_bin = resolve_radix_binary(args.faber_bin, args.radix_root)
+    except (FileNotFoundError, ReleaseBinaryError) as err:
+        print(f"error: {err}", file=sys.stderr)
         return 1
 
     files = [path.resolve() for path in args.file]
     if not files:
         if args.corpus:
-            corpus = corpus_root(args.corpus_root)
+            try:
+                corpus = corpus_root(args.corpus_root)
+            except (FileNotFoundError, ReleaseBinaryError) as err:
+                print(f"error: {err}", file=sys.stderr)
+                return 1
             files = sorted(corpus.rglob("*.fab"))[: args.limit]
         else:
             files = sorted((REPO_ROOT / "fixtures").glob("*.fab"))
@@ -1111,7 +1220,7 @@ def main() -> int:
         if source.startswith("+++"):
             try:
                 ts_full = run_tree_sitter_xml(REPO_ROOT, source)
-            except (subprocess.CalledProcessError, RuntimeError) as err:
+            except (subprocess.CalledProcessError, RuntimeError, UnicodeDecodeError) as err:
                 issues.append(f"{path}: tree-sitter parse of full source failed: {err}")
                 continue
             if not any(elem.tag == "frontmatter" for elem in ts_full.iter()):
@@ -1124,13 +1233,14 @@ def main() -> int:
             radix_leaves = run_radix_lex(radix_bin, body)
             ts_leaves = run_tree_sitter_leaves(REPO_ROOT, body)
             ts_root = run_tree_sitter_xml(REPO_ROOT, body)
-        except (subprocess.CalledProcessError, RuntimeError) as err:
+        except (subprocess.CalledProcessError, RuntimeError, UnicodeDecodeError) as err:
             issues.append(f"{path}: tree-sitter/radix invocation failed: {err}")
             continue
         issues.extend(compare_leaves(path, body, radix_leaves, ts_leaves))
         issues.extend(check_structural_annotation_contract(path, body, ts_root))
     issues.extend(check_highlight_queries(files))
     issues.extend(check_invalid_highlight_query_probe(files))
+    issues.extend(check_query_copies_agree())
     issues.extend(check_textmate_annotation_scopes())
     issues.extend(check_vocabulary_contract())
     issues.extend(check_locale_fixtures())

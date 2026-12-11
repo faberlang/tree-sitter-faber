@@ -146,14 +146,20 @@ pinned public commit over unauthenticated GitHub raw URLs, cached under
 ./scripta/regenerate          # regenerate everything from the pinned commit
 npm run check:regen-noop      # prove regenerate is a no-op on a clean tree
 npm run test:vocab            # loader + grammar.jsonl validation unit tests
-npm test                      # highlight contract (needs a local radix binary, see below)
+npm run fetch:oracle          # fetch + sha256-verify the pinned release binary
+npm test                      # highlight contract against the pinned release oracle
+npm run check:queries         # the two highlight query copies must be identical
+npm run test:parse            # fixtures parse with 0 ERROR / 0 MISSING nodes
 ```
 
 To generate against a **local compiler checkout** instead (experimental lexer
 work, or building the contract-test binary), point `--radix-root` or
 `$RADIX_ROOT` at it. An explicit root always wins; a missing one fails loudly —
-there is no silent fallback to or from the pin. `$FABER_PIN_CACHE` moves the
-pin cache (useful for CI hermeticity).
+there is no silent fallback to or from the pin. The contract check honors the
+same override for its oracle binary (`<root>/target/debug/radix`); without it,
+the oracle is the pinned public release binary (see
+[Pinned release oracle](#pinned-release-oracle)). `$FABER_PIN_CACHE` moves the
+pin cache and `$FABER_BIN_CACHE` the oracle cache (useful for CI hermeticity).
 
 Publishing to the Zed extension registry (optional, for other users) requires a PR
 to [zed-industries/extensions](https://github.com/zed-industries/extensions) and
@@ -188,6 +194,47 @@ fields, malformed sha256 `prose`/`sidecar` references, **duplicate rule IDs**
 live in the `lexicon` region; a `live` row must have a non-empty `rhs` in the
 `rewrite` region). A lower-level consumer (issue #8's lowering work) will
 classify every row further; this slice only pins and validates the input.
+
+The audited corpus sample (`CORPUS_AUDIT_PATHS`, exactly
+`sorted(corpus.rglob("*.fab"))[:25]` at the pin) is pinned in the same script
+and fetched from the same commit through the same raw-URL cache, so the
+optional corpus audit needs no compiler checkout either. Advancing the pin
+means re-deriving that list from the new commit in the same commit as the
+regenerated artifacts.
+
+### Pinned release oracle
+
+The highlight contract's oracle — the binary that lexes the same fixtures with
+the real compiler's lexer — is a **public release build**, not a local cargo
+build. `scripta/faber_release.py`:
+
+- pins the release tag once (`PINNED_RELEASE_TAG`, currently `faber-v1.24.0`),
+  chosen to be contemporaneous with `PINNED_FABER_SHA` so the binary's lexer
+  and the generated grammar see the same vocabulary;
+- downloads the right tarball for the host platform at run time from the
+  public release archive (unauthenticated; `aarch64-apple-darwin` and
+  `x86_64-unknown-linux-gnu` are published);
+- verifies the download against the published `.sha256` sidecar and **refuses
+  to execute an unverified download**;
+- caches the extracted `bin/faber` under `.faber-bin/<tag>/<triple>/`
+  (gitignored; `$FABER_BIN_CACHE` relocates it), reusing a verified cache.
+
+Every contract invocation of the oracle runs in its own process group with a
+hard timeout (`FABER_LEX_TIMEOUT`, 15s by default): a hung `lex` — some
+compiler checks hang on pathological inputs — is killed with its whole process
+group and the check fails with a clear message instead of hanging CI.
+
+The binary resolution order is `--faber-bin` / `$FABER_BIN` (explicit binary),
+then a `$RADIX_ROOT`/`--radix-root` checkout build, then the pinned release.
+None of the overrides are required on a clean clone.
+
+Advancing the release pin (usually together with the grammar pin):
+
+1. Change `PINNED_RELEASE_TAG` in `scripta/faber_release.py` (the cache is
+   per-tag, so no cache clearing is needed).
+2. `npm run fetch:oracle && npm test` — every fixture must pass the contract
+   against the new binary; then commit the new tag together with any
+   regenerated artifacts.
 
 ### Upstream grammar coverage inventory
 
@@ -233,26 +280,31 @@ tree-sitter-faber/
   languages/faber/
     config.toml              # language name, .fab suffix, brackets
     highlights.scm           # Zed reads this path (not queries/ alone)
-  queries/highlights.scm     # duplicate for tree-sitter CLI
+  queries/highlights.scm     # duplicate for tree-sitter CLI (must stay identical)
   grammars/
     fab.tmLanguage.json      # generated TextMate grammar
   src/scanner.c              # line-start `#` comment policy
   scripta/
     regenerate               # generate grammar + parser + TextMate from the pinned commit
     radix_vocab.py           # pinned public inputs -> vocabulary + grammar.jsonl rows
+    faber_release.py         # pinned public release binary -> contract oracle
     grammar_inventory.json   # per-row upstream coverage inventory (see below)
     check_grammar_inventory.py  # inventory vs pinned rows vs generator lowering set
     prepare_zed_dev          # clear Zed's cached grammar clone before reinstall
     check_highlight_contract.py
+    check_parse_fixtures.py  # fixtures parse with 0 ERROR / 0 MISSING nodes
+    check_query_copies.py    # queries/ and languages/ highlight copies agree
     check_regen_noop.sh      # prove regenerate is a no-op on a clean tree
     check_pin_drift.sh       # extension.toml rev vs HEAD split-brain guard
     test_radix_vocab.py      # loader + grammar.jsonl validation unit tests
   fixtures/                  # contract inputs (locale-en.fab, locale-la.fab, ...)
+  .github/workflows/ci.yml   # the CI gate (pull_request + push to main)
 ```
 
 `grammars/faber/` (Zed's git clone of the grammar at `extension.toml` `rev`) and
 `grammars/faber.wasm` are created locally by Zed and are **gitignored**.
-`.faber-pin/` is the pinned-input cache (derived data, gitignored).
+`.faber-pin/` is the pinned-input cache and `.faber-bin/` the pinned release
+oracle cache (both derived data, gitignored).
 
 ---
 
@@ -355,29 +407,28 @@ has un-pushed parser/query changes, but this is expected mid-iteration.
 
 ## Contract test
 
-Maintainer tooling: unlike generation (which reads the pinned public commit),
-the contract test invokes a **built `radix` binary** to compare live lex
-tokens, so it needs a local checkout of
-[faberlang/faber](https://github.com/faberlang/faber) (`RADIX_ROOT`; there is
-no default path). Build the binary there once:
-
-```bash
-cd /path/to/faber-checkout
-cargo build -p radix --bin radix
-```
-
-Then from this repo:
+The contract test compares live lex tokens from a real compiler binary (the
+[oracle](#pinned-release-oracle)) with Tree-sitter leaves on fixtures. On a
+clean clone the oracle is the pinned public release binary, fetched and
+sha256-verified automatically into `.faber-bin/` — no compiler checkout and no
+cargo build are needed. A `$RADIX_ROOT`/`--radix-root` checkout build
+(`<root>/target/debug/radix`) still wins for maintainer work, and `--faber-bin`
+/ `$FABER_BIN` selects a specific binary. Each oracle invocation runs in its
+own process group under a hard timeout (`FABER_LEX_TIMEOUT`, default 15s) so a
+hung `lex` cannot hang the check.
 
 ```bash
 npm test
 npm run test:corpus-derived
-npm run audit:corpus
+npm run audit:corpus   # optional, see below
 ```
 
-Compares normalized Radix `lex` token-kind sequences with Tree-sitter leaves on
-fixtures, validates both highlight query surfaces (`queries/highlights.scm` and
-`languages/faber/highlights.scm`) against the same files, and runs an invalid-node
-query probe that must fail. The default `npm test` path includes
+`npm test` compares normalized `lex` token-kind sequences with Tree-sitter
+leaves on all fixtures, validates both highlight query surfaces
+(`queries/highlights.scm` and `languages/faber/highlights.scm`) against the
+same files, requires the two highlight query copies to be byte-identical
+(`npm run check:queries` runs just that part), and runs an invalid-node query
+probe that must fail. The default `npm test` path includes
 `fixtures/corpus-derived.fab`, a stable in-repo regression fixture distilled from
 snippets of the compiler repository's `corpus/` that should block releases when parser/highlight drift
 returns.
@@ -401,9 +452,56 @@ captures: each expected `(capture, token)` pair (for example `keyword` on `fn`,
 highlighting here visibly.
 
 `npm run test:corpus-derived` isolates that fixture when narrowing a regression.
-`npm run audit:corpus` runs the first sorted corpus sample from the checkout's `corpus/`
-(`../radix/corpus` by default) or `FABER_CORPUS_ROOT`; it is broader optional validation before expanding the
-default gate.
+`npm run test:parse` parses every fixture with the pinned tree-sitter CLI and
+fails on any `ERROR`/`MISSING` node, so a construct the generated grammar
+cannot tokenize fails visibly even when the contract fixtures avoid it.
+
+`npm run audit:corpus` runs the pinned corpus sample (`CORPUS_AUDIT_PATHS`, the
+first 25 sorted `corpus/*.fab` files of the pinned public export, fetched
+through the same pin cache; `FABER_CORPUS_ROOT`/`$RADIX_ROOT` still override).
+It is broader optional validation before expanding the default gate, and it is
+**not green today**: `format/width-10/protected-spans.fab` (regex literals —
+the grammar has no regex token, so `/ab+c/` decomposes into operators) and
+`format/legacy-header-sections.fab` (legacy header-section syntax) lex
+differently on the two sides of the contract. Those need the upstream
+vocabulary/grammar sync slice, not a local fix; they are exactly the kind of
+finding the audit exists to surface.
+
+---
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main` (no
+schedule — a scheduled upstream updater is issue #13) on `ubuntu-latest` and
+`macos-14`, with pinned tooling: Node 22, Python 3.11,
+`tree-sitter-cli@0.24.7` (exact, via `package-lock.json`; the same version
+`npm run generate` uses, which also proves a clean Linux runner regenerates the
+committed `src/` byte-identically), the pinned grammar-input commit
+(`PINNED_FABER_SHA`), and the pinned release oracle (`PINNED_RELEASE_TAG`).
+Upstream caches (`.faber-pin/`, `.faber-bin/`) are keyed on the pin scripts so
+a pin advance refetches.
+
+Gates, in order:
+
+1. `npm run fetch:oracle` — download + sha256-verify the pinned release binary.
+2. `npm run test:vocab` — loader + `grammar.jsonl` validation unit tests.
+3. `npm run check:inventory` — the upstream grammar coverage inventory matches
+   the pinned rows and the generator's lowering set (see
+   [Upstream grammar coverage inventory](#upstream-grammar-coverage-inventory)).
+4. `npm run check:regen-noop` — regenerate from the pinned inputs and require a
+   clean tree (fails on stale generated artifacts).
+5. A self-test of that gate: a mutated generated artifact must turn
+   `check:regen-noop` red, or the job fails.
+6. `npm test` — the highlight contract against the pinned release oracle
+   (includes the highlight-query copy identity check).
+7. `npm run check:queries` — the two highlight query copies agree (standalone).
+8. `npm run test:parse` — fixtures parse with 0 `ERROR` / 0 `MISSING` nodes.
+
+Deliberately **not** gated: `npm run check:pin-drift` (`extension.toml` `rev`
+== HEAD is unsatisfiable on a pre-merge branch, so it could never pass a PR;
+advancing the pin is release work, issue #6) and `npm run audit:corpus`
+(broader optional validation with known, intentionally unfixed gaps — see
+[Contract test](#contract-test)).
 
 ---
 
