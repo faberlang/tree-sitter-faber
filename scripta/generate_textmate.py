@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from radix_vocab import load_vocabulary
+from radix_vocab import UpstreamInputError, describe_source, load_vocabulary, resolve_source_root
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPO_ROOT / "grammars" / "fab.tmLanguage.json"
@@ -186,17 +186,22 @@ def main() -> int:
         "--radix-root",
         type=Path,
         default=None,
-        help="path to radix repo (default: ../radix or $RADIX_ROOT)",
+        help=(
+            "path to a local Faber compiler checkout "
+            "(default: the pinned public export; $RADIX_ROOT overrides)"
+        ),
     )
     args = parser.parse_args()
 
     try:
-        vocab = load_vocabulary(args.radix_root)
-    except FileNotFoundError as err:
+        source = resolve_source_root(args.radix_root)
+        vocab = load_vocabulary(source)
+    except (FileNotFoundError, UpstreamInputError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
 
     write_grammar(vocab)
+    print(f"upstream inputs: {describe_source(source)}")
     print(f"generated {OUTPUT_PATH.relative_to(REPO_ROOT)}")
     for bucket, words in vocab.items():
         print(f"  {bucket}: {len(words)}")

@@ -1,13 +1,302 @@
-"""Load Faber highlight vocabulary from the Radix compiler sources."""
+"""Load Faber highlight vocabulary and grammar rows from pinned public sources.
+
+Default input is the public `faberlang/faber` repository at one explicit pinned
+commit (no compiler checkout, no credentials). Maintainers can point
+`--radix-root` or `$RADIX_ROOT` at a local checkout to experiment before the
+pin advances.
+"""
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RADIX_ROOT = REPO_ROOT.parent / "radix"
+
+# One explicit public commit supplies every upstream input. Advance it only by
+# regenerating and committing the artifacts together with the new SHA (see the
+# README maintainer section).
+FABER_REPO = "faberlang/faber"
+PINNED_FABER_SHA = "05d2a2fe53b1732940e9e8b6cee6e94324c94873"
+
+# Files the generator pipeline reads from the pinned export. Paths are relative
+# to the repository root of the Faber export.
+PIN_PATHS = (
+    "crates/radix-lexer/src/keywords.rs",
+    "crates/radix-lexer/src/scan.rs",
+    "crates/radix-parser/src/expr.rs",
+    "locale/en/pack.toml",
+    "locale/la/pack.toml",
+    "grammar/sources/grammar.jsonl",
+)
+RAW_BASE_URL = f"https://raw.githubusercontent.com/{FABER_REPO}"
+# Derived data only; safe to delete. Override with $FABER_PIN_CACHE (CI or
+# tests) to keep the cache out of the working tree.
+DEFAULT_PIN_CACHE_ROOT = REPO_ROOT / ".faber-pin"
+
+JSONL_PATH = "grammar/sources/grammar.jsonl"
+JSONL_SCHEMA = "faber-grammar/v1"
+SUPPORTED_GRAMMAR_GENERATION = 2
+JSONL_REGIONS = {"lexicon", "rewrite"}
+JSONL_STATUSES = {"live", "capture-pending"}
+_SHA256_REF_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+class UpstreamInputError(RuntimeError):
+    """A pinned (or local) upstream input is missing, malformed, or drifted."""
+
+
+def pin_cache_root() -> Path:
+    env = os.environ.get("FABER_PIN_CACHE")
+    root = Path(env) if env else DEFAULT_PIN_CACHE_ROOT
+    return root.resolve()
+
+
+def _fetch_url(url: str) -> bytes:
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "tree-sitter-faber-generate"}
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            last = err
+            if attempt < 2:
+                time.sleep(2 * (attempt + 1))
+    raise UpstreamInputError(f"could not fetch {url}: {last}") from last
+
+
+def fetch_pinned_sources(sha: str = PINNED_FABER_SHA) -> Path:
+    """Materialize the pinned export files into the cache and return its root.
+
+    Unauthenticated raw.githubusercontent.com fetches: no credentials are read
+    or sent, and a commit SHA makes the content immutable, so the same pin
+    always regenerates byte-identical inputs. Cached files are reused across
+    runs.
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise UpstreamInputError(
+            f"pinned Faber SHA {sha!r} is not a full 40-character commit SHA"
+        )
+    cache = pin_cache_root() / sha
+    missing = [path for path in PIN_PATHS if not (cache / path).is_file()]
+    if not missing:
+        return cache
+    for path in missing:
+        content = _fetch_url(f"{RAW_BASE_URL}/{sha}/{path}")
+        dest = cache / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        staging = dest.with_suffix(dest.suffix + ".part")
+        staging.write_bytes(content)
+        staging.replace(dest)
+    return cache
+
+
+def resolve_source_root(explicit: Path | None = None) -> Path:
+    """Local checkout when explicitly requested; otherwise the pinned export.
+
+    An explicit `--radix-root` path or `$RADIX_ROOT` always wins so maintainers
+    can generate against a compiler checkout; there is no silent fallback — a
+    missing checkout fails loudly instead of quietly using the pin (or vice
+    versa).
+    """
+    if explicit is not None:
+        return explicit.resolve()
+    env = os.environ.get("RADIX_ROOT")
+    if env:
+        return Path(env).resolve()
+    return fetch_pinned_sources()
+
+
+def is_pinned_root(root: Path) -> bool:
+    try:
+        root.relative_to(pin_cache_root().resolve())
+    except (ValueError, OSError):
+        return False
+    return True
+
+
+def describe_source(root: Path) -> str:
+    if is_pinned_root(root):
+        return f"pinned {FABER_REPO}@{root.name}"
+    return f"local checkout {root}"
+
+
+@dataclass(frozen=True)
+class GrammarRow:
+    """One row of `grammar/sources/grammar.jsonl` (schema faber-grammar/v1).
+
+    `id` is the rule key (unique across the file): snake_case for grammar
+    rules, ALL-CAPS for lexical terminals. `status` "capture-pending" rows are
+    lexicon placeholders with an empty `rhs`; "live" rows carry production
+    metadata in `rhs`.
+    """
+
+    anchor: str
+    grammar: int
+    id: str
+    keywords: tuple[str, ...]
+    line: int
+    prose: str
+    region: str
+    rhs: str
+    sidecar: str
+    status: str
+
+    @property
+    def capture_pending(self) -> bool:
+        return self.status == "capture-pending"
+
+
+def parse_grammar_jsonl(text: str, origin: str = JSONL_PATH) -> list[GrammarRow]:
+    """Parse and validate every row of a faber-grammar/v1 JSONL document."""
+    rows: list[GrammarRow] = []
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as err:
+            raise UpstreamInputError(
+                f"{origin}:{lineno}: not valid JSON: {err.msg}"
+            ) from err
+        rows.append(_parse_grammar_row(row, f"{origin}:{lineno}"))
+    if not rows:
+        raise UpstreamInputError(f"{origin}: no rows")
+    validate_grammar_rows(rows, origin=origin)
+    return rows
+
+
+_JSONL_FIELDS = {
+    "anchor": str,
+    "grammar": int,
+    "id": str,
+    "keywords": list,
+    "line": int,
+    "prose": str,
+    "region": str,
+    "rhs": str,
+    "sidecar": str,
+    "schema": str,
+    "status": str,
+}
+
+
+def _parse_grammar_row(row: object, origin: str) -> GrammarRow:
+    if not isinstance(row, dict):
+        raise UpstreamInputError(f"{origin}: row is not a JSON object")
+    unexpected = sorted(set(row) - set(_JSONL_FIELDS))
+    if unexpected:
+        raise UpstreamInputError(
+            f"{origin}: unexpected field(s) {', '.join(unexpected)}; "
+            f"the loader supports {JSONL_SCHEMA} rows only"
+        )
+    missing = sorted(set(_JSONL_FIELDS) - set(row))
+    if missing:
+        raise UpstreamInputError(f"{origin}: missing field(s) {', '.join(missing)}")
+    for field in ("anchor", "id"):
+        value = row.get(field)
+        if not isinstance(value, str) or not value:
+            raise UpstreamInputError(f"{origin}: {field} must be a non-empty string")
+    if row.get("schema") != JSONL_SCHEMA:
+        raise UpstreamInputError(
+            f"{origin}: unsupported schema {row.get('schema')!r}; expected {JSONL_SCHEMA!r}"
+        )
+    generation = row.get("grammar")
+    if isinstance(generation, bool) or not isinstance(generation, int):
+        raise UpstreamInputError(f"{origin}: grammar must be an integer")
+    if generation != SUPPORTED_GRAMMAR_GENERATION:
+        raise UpstreamInputError(
+            f"{origin}: unsupported grammar generation {generation}; "
+            f"expected {SUPPORTED_GRAMMAR_GENERATION}"
+        )
+    line_no = row.get("line")
+    if isinstance(line_no, bool) or not isinstance(line_no, int) or line_no < 0:
+        raise UpstreamInputError(f"{origin}: line must be a non-negative integer")
+    if row.get("region") not in JSONL_REGIONS:
+        raise UpstreamInputError(
+            f"{origin}: region must be one of {sorted(JSONL_REGIONS)}"
+        )
+    if row.get("status") not in JSONL_STATUSES:
+        raise UpstreamInputError(
+            f"{origin}: status must be one of {sorted(JSONL_STATUSES)}"
+        )
+    keywords = row.get("keywords")
+    if not isinstance(keywords, list) or not all(
+        isinstance(word, str) and word for word in keywords
+    ):
+        raise UpstreamInputError(f"{origin}: keywords must be a list of non-empty strings")
+    for digest_field in ("prose", "sidecar"):
+        digest = row.get(digest_field)
+        if not isinstance(digest, str) or not _SHA256_REF_RE.match(digest):
+            raise UpstreamInputError(
+                f"{origin}: {digest_field} must be a sha256:<64 hex> reference"
+            )
+    rhs = row["rhs"]
+    if not isinstance(rhs, str):
+        raise UpstreamInputError(f"{origin}: rhs must be a string")
+    return GrammarRow(
+        anchor=row["anchor"],
+        grammar=generation,
+        id=row["id"],
+        keywords=tuple(keywords),
+        line=line_no,
+        prose=row["prose"],
+        region=row["region"],
+        rhs=rhs,
+        sidecar=row["sidecar"],
+        status=row["status"],
+    )
+
+
+def validate_grammar_rows(rows: list[GrammarRow], origin: str = JSONL_PATH) -> None:
+    """Cross-row validation: unique rule IDs, coherent status/region/rhs."""
+    problems: list[str] = []
+    seen: dict[str, int] = {}
+    for index, row in enumerate(rows, start=1):
+        first = seen.get(row.id)
+        if first is not None:
+            problems.append(f"row {index}: duplicate rule id {row.id!r} (first seen on row {first})")
+        else:
+            seen[row.id] = index
+        if row.capture_pending:
+            if row.rhs:
+                problems.append(
+                    f"row {index} ({row.id}): capture-pending row must have an empty rhs"
+                )
+            if row.region != "lexicon":
+                problems.append(
+                    f"row {index} ({row.id}): capture-pending row must live in the lexicon region"
+                )
+        else:
+            if not row.rhs:
+                problems.append(
+                    f"row {index} ({row.id}): live row has an empty rhs; "
+                    "empty rhs is reserved for capture-pending lexicon rows"
+                )
+            if row.region != "rewrite":
+                problems.append(
+                    f"row {index} ({row.id}): live row must live in the rewrite region"
+                )
+    if problems:
+        raise UpstreamInputError(f"{origin}: grammar rows failed validation:\n  " + "\n  ".join(problems))
+
+
+def load_grammar_rows(radix_root_path: Path | None = None) -> list[GrammarRow]:
+    """Load and validate grammar.jsonl from the pinned export (or a local root)."""
+    root = resolve_source_root(radix_root_path)
+    path = root / JSONL_PATH
+    if not path.is_file():
+        raise FileNotFoundError(f"missing Faber grammar source: {path}")
+    return parse_grammar_jsonl(path.read_text(encoding="utf-8"), origin=str(path))
 
 SCAN_GLYPH_LITERALS = [
     "¬",
@@ -194,12 +483,8 @@ class KeywordSpec:
 
 
 def radix_root(explicit: Path | None = None) -> Path:
-    if explicit is not None:
-        return explicit.resolve()
-    env = __import__("os").environ.get("RADIX_ROOT")
-    if env:
-        return Path(env).resolve()
-    return DEFAULT_RADIX_ROOT.resolve()
+    """Back-compat alias for resolve_source_root()."""
+    return resolve_source_root(explicit)
 
 
 def parse_keyword_specs(keywords_rs: Path) -> list[KeywordSpec]:
@@ -463,7 +748,7 @@ LOCALE_COLLISIONS: list[str] = []
 
 
 def load_vocabulary(radix_root_path: Path | None = None) -> dict[str, list[str]]:
-    root = radix_root(radix_root_path)
+    root = resolve_source_root(radix_root_path)
     keywords_rs = root / "crates/radix-lexer/src/keywords.rs"
     # The parser implementation lives in the `radix-parser` sibling crate
     # (the `radix::parser` module is a re-export barrel).

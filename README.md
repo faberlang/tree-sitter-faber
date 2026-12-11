@@ -17,6 +17,10 @@ Radix is the compiler component of the public
 the grammar (`grammar/EBNF.md`) and the example corpus (`corpus/`). Faber defines
 what the language *is*; this repo defines how editors *display* it.
 
+Generation reads every upstream input from **one pinned, public `faberlang/faber`
+commit** — no compiler checkout and no credentials are needed (see
+[Pinned upstream inputs](#pinned-upstream-inputs)).
+
 ## What you get
 
 | Artifact | Used by |
@@ -133,20 +137,57 @@ Known limits (not handled; tree-sitter here is token highlighting, not a parser)
 ## Maintainer workflow
 
 This section is maintainer tooling, not needed to use the grammar. Regenerate
-after lexer changes in the compiler. The scripts read the compiler sources
-(`crates/radix-lexer/src/keywords.rs`, `locale/<id>/pack.toml`), so they need a
-checkout of [faberlang/faber](https://github.com/faberlang/faber), found at
-`../radix` by default:
+after the pinned Faber commit is advanced (or to try a candidate pin). No
+compiler checkout is needed: the scripts fetch every upstream input from the
+pinned public commit over unauthenticated GitHub raw URLs, cached under
+`.faber-pin/` (gitignored).
 
 ```bash
-RADIX_ROOT=/path/to/faber-checkout ./scripta/regenerate
-npm test
+./scripta/regenerate          # regenerate everything from the pinned commit
+npm run check:regen-noop      # prove regenerate is a no-op on a clean tree
+npm run test:vocab            # loader + grammar.jsonl validation unit tests
+npm test                      # highlight contract (needs a local radix binary, see below)
 ```
+
+To generate against a **local compiler checkout** instead (experimental lexer
+work, or building the contract-test binary), point `--radix-root` or
+`$RADIX_ROOT` at it. An explicit root always wins; a missing one fails loudly —
+there is no silent fallback to or from the pin. `$FABER_PIN_CACHE` moves the
+pin cache (useful for CI hermeticity).
 
 Publishing to the Zed extension registry (optional, for other users) requires a PR
 to [zed-industries/extensions](https://github.com/zed-industries/extensions) and
 keeping `extension.toml` `[grammars.faber] rev` pinned to a real commit SHA on
 `main`.
+
+### Pinned upstream inputs
+
+`scripta/radix_vocab.py` resolves **every** upstream input — the lexer keyword
+registry (`keywords.rs`), the lexer glyph scan (`scan.rs`), the parser's
+conversion-type list (`expr.rs`), the `en`/`la` locale packs, and
+`grammar/sources/grammar.jsonl` — from `FABER_REPO` at `PINNED_FABER_SHA` (one
+explicit 40-character public commit SHA, constant in the script). A commit SHA
+makes the content immutable, so the same pin always regenerates
+byte-identical artifacts.
+
+Advancing the pin:
+
+1. Change `PINNED_FABER_SHA` in `scripta/radix_vocab.py` to the new full SHA.
+2. `./scripta/regenerate` — the vocabulary, grammar.js, TextMate grammar,
+   queries, and parser artifacts all regenerate from the new commit.
+3. `npm run check:regen-noop` and `npm run test:vocab`, then commit the
+   regenerated artifacts **together with** the new SHA.
+
+`grammar/sources/grammar.jsonl` (`faber-grammar/v1`) is parsed and validated on
+every generation, and the row classification (live vs capture-pending) is
+printed by the generator. Validation rejects: rows with a `schema` other than
+`faber-grammar/v1`, an unknown `grammar` generation number, unknown or missing
+fields, malformed sha256 `prose`/`sidecar` references, **duplicate rule IDs**
+(`id` is the unique rule key across the file), and incoherent
+**capture-pending** rows (a `capture-pending` row must have an empty `rhs` and
+live in the `lexicon` region; a `live` row must have a non-empty `rhs` in the
+`rewrite` region). A lower-level consumer (issue #8's lowering work) will
+classify every row further; this slice only pins and validates the input.
 
 ---
 
@@ -164,15 +205,19 @@ tree-sitter-faber/
     fab.tmLanguage.json      # generated TextMate grammar
   src/scanner.c              # line-start `#` comment policy
   scripta/
-    regenerate               # generate grammar + parser + TextMate
-    radix_vocab.py           # Radix registry + locale packs -> vocabulary
+    regenerate               # generate grammar + parser + TextMate from the pinned commit
+    radix_vocab.py           # pinned public inputs -> vocabulary + grammar.jsonl rows
     prepare_zed_dev          # clear Zed's cached grammar clone before reinstall
     check_highlight_contract.py
+    check_regen_noop.sh      # prove regenerate is a no-op on a clean tree
+    check_pin_drift.sh       # extension.toml rev vs HEAD split-brain guard
+    test_radix_vocab.py      # loader + grammar.jsonl validation unit tests
   fixtures/                  # contract inputs (locale-en.fab, locale-la.fab, ...)
 ```
 
 `grammars/faber/` (Zed's git clone of the grammar at `extension.toml` `rev`) and
 `grammars/faber.wasm` are created locally by Zed and are **gitignored**.
+`.faber-pin/` is the pinned-input cache (derived data, gitignored).
 
 ---
 
@@ -275,9 +320,11 @@ has un-pushed parser/query changes, but this is expected mid-iteration.
 
 ## Contract test
 
-Maintainer tooling: it needs a checkout of
-[faberlang/faber](https://github.com/faberlang/faber) (`../radix` by default, or
-`RADIX_ROOT`). Build the `radix` binary there once:
+Maintainer tooling: unlike generation (which reads the pinned public commit),
+the contract test invokes a **built `radix` binary** to compare live lex
+tokens, so it needs a local checkout of
+[faberlang/faber](https://github.com/faberlang/faber) (`RADIX_ROOT`; there is
+no default path). Build the binary there once:
 
 ```bash
 cd /path/to/faber-checkout

@@ -527,10 +527,6 @@
     "named": false
   },
   {
-    "type": "before",
-    "named": false
-  },
-  {
     "type": "bench",
     "named": false
   },
@@ -775,6 +771,10 @@
     "named": false
   },
   {
+    "type": "exclusive",
+    "named": false
+  },
+  {
     "type": "exemplum",
     "named": false
   },
@@ -1012,6 +1012,10 @@
   },
   {
     "type": "incipit",
+    "named": false
+  },
+  {
+    "type": "inclusive",
     "named": false
   },
   {
@@ -1872,10 +1876,6 @@
   },
   {
     "type": "unstable",
-    "named": false
-  },
-  {
-    "type": "until",
     "named": false
   },
   {
