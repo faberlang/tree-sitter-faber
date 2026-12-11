@@ -10,7 +10,8 @@
     "test:vocab": "python3 scripta/test_radix_vocab.py",
     "audit:corpus": "python3 scripta/check_highlight_contract.py --corpus --limit 25",
     "check:pin-drift": "bash scripta/check_pin_drift.sh",
-    "check:regen-noop": "bash scripta/check_regen_noop.sh"
+    "check:regen-noop": "bash scripta/check_regen_noop.sh",
+    "check:inventory": "python3 scripta/check_grammar_inventory.py"
   },
   "keywords": [
     "tree-sitter",
