@@ -163,126 +163,100 @@
     },
     "regio_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures; region/file-section structure is issue #2 territory."
     },
     "statement": {
       "disposition": "pending",
-      "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."
+      "note": "Referenced by the lowered block_stmt row; resolves to the editor's _statement stand-in (a lowered binding or the flat token stream)."
     },
     "ad_handler_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no @ ad handler in any fixture); the ad_annotation family it embeds is editor-owned. Left for a later declaration slice."
     },
     "nondum_functio_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "statement_core": {
       "disposition": "pending",
       "note": "Statement dispatcher over declaration and statement forms; touched by several slices, so left unassigned."
     },
     "binding_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "expr_stmt": {
       "disposition": "pending",
       "note": "Thin wrapper over the expression grammar; the expression root is scheduled for #11."
     },
     "block_stmt": {
-      "disposition": "pending",
-      "note": "Needed first by declaration bodies.",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "const_init": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "insere_expr": {
-      "disposition": "pending",
-      "note": "Const-initializer alternative.",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "name_slot": {
-      "disposition": "pending",
-      "note": "Shared with pattern surfaces; declarations first.",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "fixum_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "varia_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "sit_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "ref_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "array_destruct": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "object_destruct": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "functio_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "kernel_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "kernel_mode": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "param_list": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "generic_params": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "type_param_list": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "size_param_list": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "generic_param": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "size_param": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "generic_bound": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "contract_ref": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "generic_type_default": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "generic_size_default": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "call_type_args": {
       "disposition": "pending",
@@ -298,24 +272,19 @@
       "disposition": "pending"
     },
     "parameter": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "func_modifier": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "callable_posture": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "return_clause": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "alternate_exit_clause": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "ergo_joint": {
       "disposition": "pending"
@@ -345,32 +314,27 @@
       "disposition": "pending"
     },
     "genus_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "genus_member": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "nondum_method_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "genus_field_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "genus_const_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "field_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised: reachable only from the pending union_fields/union_member rows."
     },
     "functio_method_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "annotation": {
       "disposition": "editor-owned",
@@ -442,123 +406,119 @@
     },
     "implendum_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures; its body rows (implendum_size_decl, implendum_method_decl) stay pending with it."
     },
     "implendum_method_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures; reachable only from the pending implendum_decl row."
     },
     "typus_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no type alias declarations)."
     },
     "ordo_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no enum declaration)."
     },
     "enum_member": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no ordo declaration)."
     },
     "discretio_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no union declaration); union_fields/union_member/variant/variant_fields stay pending with it."
     },
     "union_fields": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no union declarations)."
     },
     "union_member": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no union declarations)."
     },
     "variant": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no union declarations)."
     },
     "variant_fields": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no union declarations)."
     },
     "schema_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no schema declarations)."
     },
     "schema_column": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no schema declarations)."
     },
     "importa_decl": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "importa_record": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "import_field_list": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "import_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "ex_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "visibilitas_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "nomen_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "ut_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "omnia_field": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "importa_sugar": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "import_target": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "publica": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "named_import": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "wildcard_import": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "selective_import": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "import_value_binding": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "type_annotation": {
       "disposition": "pending",
-      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+      "note": "Referenced by the lowered declaration rows; resolves to the editor's word-position stand-in ($_word: one keyword-or-identifier token) until the type family is lowered. Union/generic type spellings fall back to the flat stream."
     },
     "concrete_type": {
       "disposition": "pending",
-      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+      "note": "Referenced by the lowered ref_decl row; resolves to the single-word $_word stand-in; intersection/union spellings fall back to the flat stream."
     },
     "union_hole_type": {
       "disposition": "pending",
@@ -795,17 +755,19 @@
     },
     "expression": {
       "disposition": "pending",
-      "note": "Expression root; the slice re-roots the precedence chain.",
+      "note": "Referenced by the lowered declaration rows; resolves to the newline-bounded token-soup stand-in ($_expr_soup) until the expression slice (#11) lowers it.",
       "assigned": "#11"
     },
     "transfer": {
       "disposition": "pending"
     },
     "value_marker": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered varia_decl/sit_decl rows; own/copy are keyword tokens inside the $_expr_soup stand-in."
     },
     "assignment": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered varia_decl/sit_decl rows; resolves to the $_expr_soup stand-in until #11."
     },
     "inc_dec_stmt": {
       "disposition": "pending"
@@ -909,10 +871,12 @@
       "disposition": "pending"
     },
     "via_clause": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered varia_decl/sit_decl rows; via + identifier resolves inside the $_expr_soup stand-in."
     },
     "inline_default": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered varia_decl/sit_decl rows; the default-bottom default resolves inside the $_expr_soup stand-in."
     },
     "call_expr": {
       "disposition": "pending"
@@ -1087,13 +1051,15 @@
       "disposition": "pending"
     },
     "object_pattern": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered object_destruct/selective_import rows; resolves to the brace-bounded $_pattern_soup stand-in."
     },
     "pattern_property": {
       "disposition": "pending"
     },
     "array_pattern": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered array_destruct row; resolves to the bracket-bounded $_pattern_soup stand-in until the pattern families are lowered."
     },
     "array_pattern_element": {
       "disposition": "pending"
@@ -1102,32 +1068,35 @@
       "disposition": "pending"
     },
     "entry_header": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "incipit_stmt": {
-      "disposition": "pending",
-      "assigned": "#9"
+      "disposition": "generated"
     },
     "probandum_decl": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no describe declarations)."
     },
     "probandum_body": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no describe bodies)."
     },
     "proba_stmt": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no test statements)."
     },
     "proba_modifier": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no test modifiers)."
     },
     "praepara_block": {
       "disposition": "pending",
-      "assigned": "#9"
+      "assigned": "#9",
+      "note": "Not exercised by the geometry fixtures (no setup/teardown blocks)."
     },
     "fac_stmt": {
       "disposition": "pending"
@@ -1177,35 +1146,35 @@
     },
     "policy_param_list": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_params row; resolves to the $_expr_soup stand-in."
     },
     "float_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in inside the angle-bracket bounded generics."
     },
     "decimal_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "signed_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "unsigned_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "bits_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "word_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "page_param": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); not yet classified."
+      "note": "Referenced by the lowered generic_param row; resolves to the $_expr_soup stand-in."
     },
     "policy_param": {
       "disposition": "pending",
@@ -1273,7 +1242,7 @@
     },
     "statement_body": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (live/rewrite); statement structure family; not yet classified."
+      "note": "Referenced by the lowered functio_decl/functio_method_decl/kernel_decl rows; resolves to the editor's _statement_body stand-in (a lowered block_stmt or the expression soup) until the statement slice lowers it."
     },
     "unbounded_range": {
       "disposition": "pending",
@@ -1285,7 +1254,7 @@
     },
     "await_rhs": {
       "disposition": "pending",
-      "note": "New upstream row at the 1.35 pin (planned/rewrite); new 1.35 async/await family (await binding RHS); not yet classified."
+      "note": "Planned upstream row referenced by the lowered binding rows; resolves to the $_expr_soup stand-in until it lands."
     },
     "siste_stmt": {
       "disposition": "pending",
