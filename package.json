@@ -14,6 +14,7 @@
     "check:pin-drift": "bash scripta/check_pin_drift.sh",
     "check:regen-noop": "bash scripta/check_regen_noop.sh",
 "check:inventory": "python3 scripta/check_grammar_inventory.py",
+    "check:structure": "python3 scripta/check_parse_structure.py",
     "fetch:oracle": "python3 scripta/faber_release.py"
   },
   "keywords": [

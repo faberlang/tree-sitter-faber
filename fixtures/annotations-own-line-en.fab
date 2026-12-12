@@ -1,0 +1,35 @@
++++
+locale = "en"
++++
+# Own-line annotation attachment (issue #23): each annotation below sits on
+# its own line and parses as a child of the declaration it modifies, matching
+# the compiler reference tree (`faber debug parse` attaches it to the
+# statement that follows — own-line, stacked, and argument-carrying forms,
+# across bindings, classes, functions, bodiless functions, and the entry).
+# Same-line annotation + declaration is E0353 in Faber 1.35.0, so the torn
+# same-line form is pinned in live-edit-annotations.fab instead.
+
+import from "norma:console"
+
+@ public
+const f32 tol = 0.5
+
+@ public
+@ json
+class Tagged {
+    mut f32 x
+}
+
+@ public
+fn on(Tagged t) → f32 {
+    return t.x
+}
+
+@ unstable "outline only"
+fn sketch(Tagged t) → Tagged {
+    return t
+}
+
+main {
+    console.out ⇇ "§\n"(tol)
+}

@@ -1,0 +1,229 @@
+{
+  "definition": "Known-remaining extent failures of scripta/check_parse_structure.py, anchored by (fixture, compiler kind, required span). Each entry must still match a real failure (stale entries fail the check) and names the owning issue. Only extent failures may be listed here: annotation-attachment and kind failures are never allowlistable.",
+  "entries": [
+    {
+      "fixture": "async-channel-device-en.fab",
+      "kind": "Func",
+      "start": 590,
+      "end": 817,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "async-channel-device-en.fab",
+      "kind": "Func",
+      "start": 981,
+      "end": 1147,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "async-channel-device.fab",
+      "kind": "Entry",
+      "start": 1278,
+      "end": 1522,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "async-channel-device.fab",
+      "kind": "Entry",
+      "start": 1556,
+      "end": 1718,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "async-channel-device.fab",
+      "kind": "Func",
+      "start": 826,
+      "end": 1053,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "await-assignment.fab",
+      "kind": "Func",
+      "start": 139,
+      "end": 272,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "conversio-assign.fab",
+      "kind": "Func",
+      "start": 181,
+      "end": 523,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "corpus-derived.fab",
+      "kind": "Import",
+      "start": 486,
+      "end": 518,
+      "issue": 26,
+      "note": "statement extent: the import's sit value-binding arm is pending lowering (#26)"
+    },
+    {
+      "fixture": "corpus-derived.fab",
+      "kind": "Import",
+      "start": 519,
+      "end": 553,
+      "issue": 26,
+      "note": "statement extent: the import's sit value-binding arm is pending lowering (#26)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Entry",
+      "start": 1516,
+      "end": 2626,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 645,
+      "end": 710,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 777,
+      "end": 872,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 950,
+      "end": 1037,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 1039,
+      "end": 1127,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 1129,
+      "end": 1217,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 1219,
+      "end": 1348,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-en.fab",
+      "kind": "Func",
+      "start": 1403,
+      "end": 1514,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-la.fab",
+      "kind": "Entry",
+      "start": 1245,
+      "end": 2121,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-la.fab",
+      "kind": "Func",
+      "start": 761,
+      "end": 834,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-la.fab",
+      "kind": "Func",
+      "start": 934,
+      "end": 1022,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-la.fab",
+      "kind": "Func",
+      "start": 1024,
+      "end": 1115,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "geometry-la.fab",
+      "kind": "Func",
+      "start": 1117,
+      "end": 1243,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "locale-en.fab",
+      "kind": "Entry",
+      "start": 460,
+      "end": 910,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "locale-en.fab",
+      "kind": "Func",
+      "start": 345,
+      "end": 458,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "locale-la.fab",
+      "kind": "Entry",
+      "start": 442,
+      "end": 907,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "locale-la.fab",
+      "kind": "Func",
+      "start": 315,
+      "end": 440,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "records-en.fab",
+      "kind": "Func",
+      "start": 1294,
+      "end": 1356,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    },
+    {
+      "fixture": "records-en.fab",
+      "kind": "Var",
+      "start": 1068,
+      "end": 1149,
+      "issue": 25,
+      "note": "statement extent: body statements/expressions are pending stand-ins (#25, lowering owned by #11)"
+    }
+  ]
+}

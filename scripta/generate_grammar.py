@@ -117,9 +117,12 @@ LOWERED_RULE_IDS: frozenset[str] = frozenset({
 })
 
 # Declaration rows wired into the flat program stream as structural roots
-# (an editor decision: which lowered families are recognized between the
-# annotation and token alternatives of `program`). Every other lowered rule
-# is reachable only through these roots or through one another.
+# (an editor decision: which lowered families are recognized as program
+# items). Upstream reaches them through the `statement` item
+# (`annotation* statement_core`), so every root without a production-native
+# leading `annotation*` receives that prefix (LoweringContext.annotation_prefix)
+# and owns its annotations. Every other lowered rule is reachable only through
+# these roots or through one another.
 LOWERED_DECLARATION_ROOTS: tuple[str, ...] = (
     "binding_decl",
     "functio_decl",
@@ -259,6 +262,35 @@ ANNOTATION_FAMILY_ROWS = frozenset({
     "ad_annotation",
 })
 
+# Dynamic precedence of a declaration's leading annotation run. Upstream
+# attaches every annotation to the declaration that follows it; the lowered
+# declaration roots carry their leading `annotation*` as a non-empty,
+# newline-tolerant prefix rule with this positive edge, so a reading that
+# attaches a run to the declaration it precedes deterministically outranks
+# both the floating program-level annotation sibling and readings that push
+# the run onto a later declaration (see _newline_tolerant below and
+# `_floating_annotation` in the emitted grammar).
+ANNOTATION_ATTACH_DYNAMIC_PRECEDENCE = 1
+
+# Dynamic precedence of the floating program-level annotation alternative.
+# The sibling `annotation` in `program` is the recovery reading for a torn
+# annotation with no declaration after it (live edit: an annotation as the
+# last line of a block, or at the end of the file). The negative edge keeps
+# it strictly below every declaration reading that carries the annotation,
+# while remaining the only survivor — error-free — when no declaration
+# follows. Recovery is a licensed exception; the structural check still
+# requires annotated, well-formed declarations to attach.
+FLOATING_ANNOTATION_DYNAMIC_PRECEDENCE = -2
+
+# The upstream row whose leading `annotation*` is the program-level item's
+# annotation prefix. The compiler treats newlines as trivia, so top-level
+# statements are annotated through this repetition (statement_core itself is
+# pending; the editor's `_declaration` wiring decides which lowered roots it
+# covers). Deriving the prefix from this row keeps the attachment shape
+# upstream-owned: if the row's shape ever changes, generation fails loudly
+# instead of silently mis-attaching.
+STATEMENT_ITEM_ROW_ID = "statement"
+
 
 def _newline_tolerant(node: tuple) -> tuple:
     """Newline-separation adjustment. The compiler grammar treats newlines as
@@ -266,20 +298,47 @@ def _newline_tolerant(node: tuple) -> tuple:
     between lines, so a repetition of line-local items cannot span them. Every
     repeat/plus lowers as a repetition that tolerates newline tokens between
     (and around) its items; expressions stay newline-bounded through the
-    `_expr_soup` stand-in instead. Leading `annotation*` stays line-local: the
-    hand-owned annotation family resolves its own boundaries and must not
-    gain cross-line readings."""
+    `_expr_soup` stand-in instead.
+
+    A repetition of an annotation-family row lowers as the annotation prefix
+    (`("opt", ("annprefix", item))`): a non-empty, newline-tolerant run with
+    ANNOTATION_ATTACH_DYNAMIC_PRECEDENCE, so one or more own-line annotations
+    attach across the newlines to the declaration that follows — the compiler
+    attaches them to the following statement — while the hand-owned
+    `annotation` rule itself is untouched (it still lexes one annotation)."""
     kind = node[0]
     if kind in ("rep", "rep1"):
         item = _newline_tolerant(node[1])
         if item[0] == "ref" and item[1] in ANNOTATION_FAMILY_ROWS:
-            return node
+            if kind == "rep":
+                return ("opt", ("annprefix", item))
+            return (kind, ("choice", (("edref", "faber_newline"), item)))
         return (kind, ("choice", (("edref", "faber_newline"), item)))
+    if kind == "annprefix":
+        return node
     if kind in ("opt",):
         return (kind, _newline_tolerant(node[1]))
     if kind in ("seq", "choice"):
         return (kind, tuple(_newline_tolerant(child) for child in node[1]))
     return node
+
+
+def production_begins_with_annotation_run(node: tuple) -> bool:
+    """Whether every top-level arm of a production tree begins with an
+    `annotation*` repetition (the production carries its own leading
+    annotations upstream, so the statement-row prefix must not be added)."""
+    arms = node[1] if node[0] == "choice" else [node]
+    for arm in arms:
+        head = arm
+        if arm[0] == "seq":
+            head = arm[1][0]
+        if not (
+            head[0] == "rep"
+            and head[1][0] == "ref"
+            and head[1][1] in ANNOTATION_FAMILY_ROWS
+        ):
+            return False
+    return True
 
 
 def _parse_alternation(tokens: list[tuple[str, str]], pos: int, row_id: str) -> tuple[tuple, int]:
@@ -368,6 +427,52 @@ class LoweringContext:
                 "LOWERED_RULE_IDS name no upstream row(s): " + ", ".join(unknown)
             )
         self.nullable_rows = self._compute_nullable_lowered_rows()
+        self._annotation_prefix: tuple | None = None
+        self.prefix_root_ids = self._compute_prefix_declaration_roots()
+
+    def _compute_prefix_declaration_roots(self) -> frozenset[str]:
+        """Declaration roots that need the statement row's leading annotation
+        prefix injected. Upstream reaches declaration roots through the
+        `statement` item (`annotation* statement_core`), except the roots
+        whose own production already begins with `annotation*` (`kernel_decl`,
+        `nondum_functio_decl`) — those carry their prefix natively."""
+        roots = set()
+        for name in sorted(LOWERED_DECLARATION_ROOTS):
+            node = parse_rhs(self.rows[name].rhs, name)
+            if not production_begins_with_annotation_run(node):
+                roots.add(name)
+        return frozenset(roots)
+
+    def annotation_prefix(self) -> tuple:
+        """The lowered program-level annotation prefix: the leading
+        `annotation*` of the upstream `statement` row (`annotation*
+        statement_core | …`), validated against that row's live shape and
+        lowered as an annprefix node. Derived from the pinned production —
+        never hand-copied; a changed upstream shape fails generation loudly."""
+        if self._annotation_prefix is None:
+            row = self.rows.get(STATEMENT_ITEM_ROW_ID)
+            if row is None:
+                raise LoweringError(
+                    f"upstream row {STATEMENT_ITEM_ROW_ID!r} is missing: the "
+                    "program-level annotation prefix is derived from it"
+                )
+            node = parse_rhs(row.rhs, row.id)
+            arms = node[1] if node[0] == "choice" else [node]
+            head = arms[0]
+            if head[0] == "seq":
+                head = head[1][0]
+            if not (
+                head[0] == "rep"
+                and head[1][0] == "ref"
+                and head[1][1] in ANNOTATION_FAMILY_ROWS
+            ):
+                raise LoweringError(
+                    f"{STATEMENT_ITEM_ROW_ID}: the first arm no longer begins "
+                    "with `annotation*`; the program-level annotation prefix "
+                    "cannot be derived mechanically"
+                )
+            self._annotation_prefix = ("opt", ("annprefix", head[1]))
+        return self._annotation_prefix
 
     def _node_nullable(self, node: tuple, nullable: dict[str, bool], seen: frozenset[str]) -> bool:
         """Whether one lowering tree can match the empty string. References to
@@ -486,6 +591,19 @@ def _inline_text(node: tuple, ctx: LoweringContext, row_id: str) -> str:
         return ctx.literal_expr(node[1], row_id)
     if kind == "edref":
         return f"$.{node[1]}"
+    if kind == "annprefix":
+        # The annotation-prefix adjustment: a non-empty, newline-tolerant run
+        # of annotations with the declared attach edge (the caller supplies
+        # the optionality — upstream's `annotation*` may be empty). The run
+        # shape is the same newline-tolerant repetition the generic
+        # adjustment produces.
+        run = ("choice", (("edref", "faber_newline"), node[1]))
+        run_text = _inline_text(run, ctx, row_id)
+        item_text = _inline_text(node[1], ctx, row_id)
+        return (
+            f"prec.dynamic({ANNOTATION_ATTACH_DYNAMIC_PRECEDENCE}, "
+            f"seq(repeat({run_text}), {item_text}, repeat({run_text})))"
+        )
     if kind == "ref":
         return ctx.ref_expr(node[1], row_id)
     if kind in ("opt", "rep", "rep1"):
@@ -507,6 +625,19 @@ def _render_lines(node: tuple, ctx: LoweringContext, row_id: str, indent: int) -
     kind = node[0]
     pad = " " * indent
     child_pad = " " * (indent + 4)
+    if kind == "annprefix":
+        # Deterministic multi-line block for the annotation prefix (without
+        # the optionality — the surrounding `opt` wrapper supplies it).
+        run = ("choice", (("edref", "faber_newline"), node[1]))
+        run_text = _inline_text(run, ctx, row_id)
+        item_text = _inline_text(node[1], ctx, row_id)
+        return [
+            f"prec.dynamic({ANNOTATION_ATTACH_DYNAMIC_PRECEDENCE}, seq(",
+            f"{child_pad}repeat({run_text}),",
+            f"{child_pad}{item_text},",
+            f"{child_pad}repeat({run_text}),",
+            f"{pad}))",
+        ]
     if kind in ("opt", "rep", "rep1"):
         head = _JS_WRAP[kind] + "("
         child_lines = _render_lines(node[1], ctx, row_id, indent + 4)
@@ -576,9 +707,18 @@ def lower_rule_lines(row, ctx: LoweringContext) -> list[str]:
     roots carry prec.dynamic (containers above leaf bindings), block bodies
     and the #10 construction roots carry a smaller positive edge so a
     complete structural reading outranks the flat soup it competes with;
-    rules outside those sets carry none, leaving the annotation family's
-    resolution exactly as the hand-owned grammar settles it."""
-    node = _newline_tolerant(parse_rhs(row.rhs, row.id))
+    rules outside those sets carry none beyond the annotation-prefix edge.
+
+    Annotation attachment (issue #23): roots without a production-native
+    leading `annotation*` receive the `statement` row's annotation prefix
+    (see LoweringContext.annotation_prefix), and every production-native
+    `annotation*` repetition lowers as the same prefix — one or more own-line
+    annotations attach across the newlines to the declaration they modify,
+    exactly as the compiler attaches them."""
+    node = parse_rhs(row.rhs, row.id)
+    if row.id in ctx.prefix_root_ids:
+        node = ("seq", [ctx.annotation_prefix(), node])
+    node = _newline_tolerant(node)
     pad = " " * _BODY_INDENT
     if row.id in CONSTRUCTION_DYNAMIC_ROOTS or row.id in BLOCK_BODY_RULES:
         body = _render_lines(node, ctx, row.id, _BODY_INDENT + 4)
@@ -770,7 +910,6 @@ CONFLICT_SETS: tuple[tuple[str, ...], ...] = (
     ("$.selective_import",),
     ("$.callable_posture",),
     ("$.generic_bound",),
-    ("$.program", "$.nondum_functio_decl"),
     ("$.block_stmt", "$._token"),
     ("$.block_stmt", "$.punctuation"),
     ("$._pattern_soup", "$.punctuation"),
@@ -792,6 +931,60 @@ CONFLICT_SETS: tuple[tuple[str, ...], ...] = (
     ("$.json_literal", "$.typed_constructor"),
     ("$.typed_constructor",),
     ("$.field_init",),
+    # Annotation attachment (#23): a declaration root's leading annotation
+    # run (newline-tolerant prefix) competes with the flat token stream over
+    # the same newline/at-sign tokens. The roots' prec.dynamic edges decide
+    # for well-formed declarations; torn ones keep the error-free flat parse.
+    (
+        "$.nondum_functio_decl",
+        "$.binding_decl",
+        "$.functio_decl",
+        "$.kernel_decl",
+        "$.genus_decl",
+        "$.importa_decl",
+        "$.incipit_stmt",
+        "$._token",
+    ),
+    (
+        "$._floating_annotation",
+        "$.nondum_functio_decl",
+        "$.binding_decl",
+        "$.functio_decl",
+        "$.kernel_decl",
+        "$.genus_decl",
+        "$.importa_decl",
+        "$.incipit_stmt",
+    ),
+    (
+        "$._floating_annotation",
+        "$.nondum_functio_decl",
+        "$.functio_decl",
+    ),
+    ("$._floating_annotation", "$.binding_decl"),
+    ("$._floating_annotation", "$.kernel_decl"),
+    ("$._floating_annotation", "$.genus_decl"),
+    ("$._floating_annotation", "$.importa_decl"),
+    ("$._floating_annotation", "$.incipit_stmt"),
+    (
+        "$.nondum_functio_decl",
+        "$.binding_decl",
+        "$.functio_decl",
+        "$.kernel_decl",
+        "$.genus_decl",
+        "$.importa_decl",
+        "$.incipit_stmt",
+    ),
+    # The same attachment fork one level down: a binding declaration's
+    # annotation prefix inside a block body versus the flat statement soup.
+    ("$.binding_decl", "$.block_stmt", "$._token"),
+    ("$.binding_decl",),
+    # Genus members carry the same attachment prefix (issue #23): a member's
+    # annotation run inside a genus body versus the member alternatives that
+    # begin with their own annotations.
+    ("$.kernel_decl", "$.genus_decl", "$.genus_member", "$.nondum_method_decl"),
+    ("$.kernel_decl", "$.genus_member", "$.nondum_method_decl"),
+    ("$.nondum_functio_decl", "$.functio_decl"),
+    ("$.nondum_method_decl", "$.functio_method_decl"),
 )
 
 
@@ -930,6 +1123,15 @@ def build_annotation_rules(vocab: dict[str, list[str]]) -> str:
         "                $.identifier,\n"
         "                $.number,\n"
         "            )),\n\n"
+        "        // The floating program-level annotation is the recovery reading\n"
+        "        // for a torn annotation with no declaration after it (an\n"
+        "        // annotation as the last line of a file or block): recovery is a\n"
+        "        // licensed exception. The negative edge keeps it strictly below\n"
+        "        // every declaration reading that carries the annotation through\n"
+        "        // the declaration prefix, so a well-formed annotation always\n"
+        "        // attaches (the structural check enforces that).\n"
+        "        _floating_annotation: ($) =>\n"
+        f"            prec.dynamic({FLOATING_ANNOTATION_DYNAMIC_PRECEDENCE}, $.annotation),\n\n"
     )
 
 
@@ -952,7 +1154,7 @@ def build_grammar_js(
         + "        program: ($) =>\n"
         "            seq(\n"
         "                optional($.frontmatter),\n"
-        "                repeat(choice($.annotation, $._declaration, $._token)),\n"
+        "                repeat(choice($._floating_annotation, $._declaration, $._token)),\n"
         "            ),\n\n"
         + "        frontmatter: ($) =>\n"
         + "            token(\n"
@@ -975,6 +1177,12 @@ def build_grammar_js(
         + "            choice(\n"
         + "                $.line_comment,\n"
         + "                $.faber_newline,\n"
+        + "                // A stray at_sign (the torn first keystroke of an\n"
+        + "                // annotation, before its name exists) keeps the flat\n"
+        + "                // stream error-free; wherever the annotation can\n"
+        + "                // complete, the annotation rule still owns it (recovery\n"
+        + "                // is a licensed exception).\n"
+        + "                $.at_sign,\n"
         + "                $.keyword_control,\n"
         + "                $.keyword_declaration,\n"
         + "                $.keyword_other,\n"

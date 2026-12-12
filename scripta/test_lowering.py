@@ -90,9 +90,15 @@ def base_vocab() -> dict[str, list[str]]:
 
 def base_context(rows: list[GrammarRow] | None = None, pack_keywords: dict | None = None) -> gg.LoweringContext:
     """A synthetic lowering context. Every lowered id gets a placeholder row so
-    the constructor's coverage guard passes; tests then overlay real rows."""
+    the constructor's coverage guard passes; tests then overlay real rows. The
+    program-level `statement` row carries its real shape because the
+    declaration annotation prefix is derived from it (issue #23)."""
     vocab = base_vocab()
     stubs = {rid: make_row(rid, "'x'") for rid in gg.LOWERED_RULE_IDS}
+    stubs[gg.STATEMENT_ITEM_ROW_ID] = make_row(
+        gg.STATEMENT_ITEM_ROW_ID,
+        "annotation* statement_core | kernel_decl | ad_handler_decl | nondum_functio_decl",
+    )
     for row in rows or []:
         stubs[row.id] = row
     return gg.LoweringContext(list(stubs.values()), vocab, pack_keywords or {})
@@ -231,14 +237,134 @@ class NewlineToleranceTests(unittest.TestCase):
         self.assertEqual(inner[1][0], ("edref", "faber_newline"))
         self.assertEqual(inner[1][1], ("ref", "genus_field_decl"))
 
-    def test_leading_annotation_star_stays_line_local(self) -> None:
-        row = make_row("nondum_functio_decl", "annotation* nondum_annotation annotation* 'functio'")
+    def test_annotation_star_lowers_to_newline_tolerant_prefix(self) -> None:
+        """Issue #23: a leading `annotation*` repetition lowers as the
+        annotation prefix — optional, edge-carrying, newline-tolerant — so
+        one or more own-line annotations attach across the newlines to the
+        declaration they modify, exactly as the compiler attaches them."""
+        row = make_row("kernel_decl", "annotation* 'nucleum'")
         ctx = base_context()
         node = gg._newline_tolerant(gg.parse_rhs(row.rhs, row.id))
-        flat = json.dumps(node)
-        # No newline alternatives may appear inside the leading annotation
-        # repetitions; the hand-owned annotation family keeps its boundaries.
-        self.assertNotIn('"edref"', flat.split("'functio'")[0])
+        self.assertEqual(node[0], "seq")
+        prefix = node[1][0]
+        self.assertEqual(prefix, ("opt", ("annprefix", ("ref", "annotation"))))
+        text = gg._inline_text(prefix, ctx, row.id)
+        self.assertTrue(text.startswith("optional(prec.dynamic(1, "))
+        self.assertIn("repeat(choice($.faber_newline, $.annotation))", text)
+        # The non-empty run keeps one mandatory annotation between the runs.
+        self.assertIn(", $.annotation, repeat(", text)
+
+    def test_annotation_attach_precedence_is_declared(self) -> None:
+        """The attach edge and the floating sibling edge are declared
+        constants: the attach reading must outrank the floating recovery
+        sibling by construction, so a positive attach edge and a negative
+        floating edge are required."""
+        self.assertGreater(gg.ANNOTATION_ATTACH_DYNAMIC_PRECEDENCE, 0)
+        self.assertLess(gg.FLOATING_ANNOTATION_DYNAMIC_PRECEDENCE, 0)
+
+    def test_emitted_grammar_carries_floating_annotation_alternative(self) -> None:
+        """`program` reads annotations through the declared floating sibling
+        (the recovery reading) rather than the bare annotation rule, and the
+        flat stream consumes a stray at_sign."""
+        committed = self.grammar_js().read_text(encoding="utf-8")
+        self.assertIn("repeat(choice($._floating_annotation, $._declaration, $._token))", committed)
+        self.assertIn("prec.dynamic(-2, $.annotation)", committed)
+        self.assertIn("                $.at_sign,\n", committed)
+
+    @staticmethod
+    def grammar_js() -> Path:
+        return Path(__file__).resolve().parent.parent / "grammar.js"
+
+
+class AnnotationPrefixDerivationTests(unittest.TestCase):
+    """Issue #23: the program-level annotation prefix is derived from the
+    `statement` row's own production, and only the declaration roots without
+    a production-native prefix receive it."""
+
+    def test_prefix_roots_exclude_production_native_rows(self) -> None:
+        rows = [
+            make_row("statement", "annotation* statement_core | kernel_decl | nondum_functio_decl"),
+            make_row("kernel_decl", "annotation* 'nucleum' IDENTIFIER"),
+            make_row("nondum_functio_decl", "annotation* nondum_annotation annotation* 'functio' IDENTIFIER"),
+            make_row("functio_decl", "'functio' IDENTIFIER"),
+            make_row("binding_decl", "fixum_decl | varia_decl"),
+            make_row("importa_decl", "importa_record | importa_sugar"),
+            make_row("incipit_stmt", "'incipit' entry_header block_stmt"),
+            make_row("genus_decl", "'genus' IDENTIFIER '{' genus_member* '}'"),
+        ]
+        ctx = base_context(rows)
+        self.assertEqual(
+            ctx.prefix_root_ids,
+            {"binding_decl", "functio_decl", "genus_decl", "importa_decl", "incipit_stmt"},
+        )
+
+    def test_lowered_root_carries_derived_prefix(self) -> None:
+        rows = [
+            make_row("statement", "annotation* statement_core | kernel_decl | nondum_functio_decl"),
+            make_row("functio_decl", "'functio' IDENTIFIER"),
+        ]
+        ctx = base_context(rows)
+        lines = gg.lower_rule_lines(rows[1], ctx)
+        body = "\n".join(lines)
+        self.assertIn("optional(", body)
+        self.assertIn("prec.dynamic(1, seq(", body)
+        self.assertIn("repeat(choice($.faber_newline, $.annotation))", body)
+        # The production's own body is still generated below the prefix.
+        self.assertIn('seq(alias("functio", $.keyword_declaration)', body)
+
+    def test_native_prefix_row_is_not_duplicated(self) -> None:
+        rows = [
+            make_row("statement", "annotation* statement_core | kernel_decl | nondum_functio_decl"),
+            make_row("kernel_decl", "annotation* 'nucleum' IDENTIFIER"),
+        ]
+        ctx = base_context(rows)
+        lines = gg.lower_rule_lines(rows[1], ctx)
+        body = "\n".join(lines)
+        # Exactly one prefix (the production-native one), not two.
+        self.assertEqual(body.count("repeat(choice($.faber_newline, $.annotation))"), 2)
+        self.assertNotIn("seq(", body.split("prec.dynamic")[0])
+
+    def test_changed_statement_shape_fails_generation_loudly(self) -> None:
+        """The prefix is derived from the pinned `statement` row: if the
+        upstream row's first arm loses its leading `annotation*`, generation
+        must fail instead of silently dropping the attachment."""
+        rows = [
+            make_row("statement", "statement_core | kernel_decl"),
+            make_row("functio_decl", "'functio' IDENTIFIER"),
+        ]
+        ctx = base_context(rows)
+        with self.assertRaises(gg.LoweringError):
+            ctx.annotation_prefix()
+
+    def test_missing_statement_row_fails_generation_loudly(self) -> None:
+        ctx = base_context([])
+        ctx.rows = {k: v for k, v in ctx.rows.items() if k != gg.STATEMENT_ITEM_ROW_ID}
+        with self.assertRaises(gg.LoweringError):
+            ctx.annotation_prefix()
+
+    def test_mutated_production_moves_the_prefix_mechanism(self) -> None:
+        """The #23 mutation demo: dropping `annotation*` from a root's own
+        production makes the generator inject the statement-derived prefix
+        instead, changing the generated rule deterministically; the unmutated
+        production keeps its native prefix."""
+        rows = [
+            make_row("statement", "annotation* statement_core | kernel_decl | nondum_functio_decl"),
+            make_row("kernel_decl", "annotation* 'nucleum' IDENTIFIER"),
+        ]
+        ctx = base_context(rows)
+        original = gg.lower_rule_lines(rows[1], ctx)
+        self.assertIn("kernel_decl", ctx.rows)
+        self.assertNotIn("kernel_decl", ctx.prefix_root_ids)
+        self.assertIn("alias('nucleum'", "\n".join(original).replace('"', "'"))
+
+        mutated = make_row("kernel_decl", "'nucleum' IDENTIFIER")
+        mutated_ctx = base_context([rows[0], mutated])
+        self.assertIn("kernel_decl", mutated_ctx.prefix_root_ids)
+        changed = gg.lower_rule_lines(mutated, mutated_ctx)
+        self.assertNotEqual(original, changed)
+        body = "\n".join(changed)
+        self.assertIn("optional(", body)
+        self.assertIn("prec.dynamic(1, seq(", body)
 
 
 class NullableInliningTests(unittest.TestCase):

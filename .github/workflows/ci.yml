@@ -89,3 +89,6 @@ jobs:
 
       - name: Fixtures parse without ERROR nodes
         run: npm run test:parse
+
+      - name: Statements match the compiler reference tree
+        run: npm run check:structure

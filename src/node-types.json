@@ -260,6 +260,10 @@
           "named": true
         },
         {
+          "type": "at_sign",
+          "named": true
+        },
+        {
           "type": "backtick_string",
           "named": true
         },
@@ -347,11 +351,19 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
+          "type": "annotation",
+          "named": true
+        },
+        {
           "type": "array_destruct",
+          "named": true
+        },
+        {
+          "type": "faber_newline",
           "named": true
         },
         {
@@ -387,6 +399,10 @@
       "types": [
         {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "at_sign",
           "named": true
         },
         {
@@ -1113,6 +1129,10 @@
           "named": true
         },
         {
+          "type": "annotation",
+          "named": true
+        },
+        {
           "type": "ascii_string",
           "named": true
         },
@@ -1617,6 +1637,10 @@
       "required": true,
       "types": [
         {
+          "type": "annotation",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
@@ -1724,6 +1748,10 @@
       "types": [
         {
           "type": "annotation",
+          "named": true
+        },
+        {
+          "type": "faber_newline",
           "named": true
         },
         {
@@ -1874,9 +1902,17 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "annotation",
+          "named": true
+        },
+        {
+          "type": "faber_newline",
+          "named": true
+        },
         {
           "type": "importa_record",
           "named": true
@@ -1963,6 +1999,10 @@
       "required": true,
       "types": [
         {
+          "type": "annotation",
+          "named": true
+        },
+        {
           "type": "ascii_string",
           "named": true
         },
@@ -1980,6 +2020,10 @@
         },
         {
           "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "faber_newline",
           "named": true
         },
         {
@@ -2608,6 +2652,10 @@
           "named": true
         },
         {
+          "type": "at_sign",
+          "named": true
+        },
+        {
           "type": "backtick_string",
           "named": true
         },
@@ -2840,6 +2888,10 @@
         },
         {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "at_sign",
           "named": true
         },
         {
@@ -3106,6 +3158,10 @@
       "types": [
         {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "at_sign",
           "named": true
         },
         {

@@ -1023,6 +1023,27 @@ LOCALE_FIXTURE_EXPECTATIONS = {
         "let": "keyword_declaration",
         "fn": "keyword_declaration",
     },
+    # Own-line annotation attachment (#23): the annotation keywords above the
+    # declarations keep their kinds while the annotation attaches to the
+    # declaration node.
+    "annotations-own-line-en.fab": {
+        "fn": "keyword_declaration",
+        "class": "keyword_declaration",
+        "const": "keyword_declaration",
+        "import": "keyword_declaration",
+        "return": "keyword_control",
+        "main": "keyword_control",
+        "f32": "builtin_type",
+    },
+    # Torn annotation states (#23 live-edit companion): a same-line annotation
+    # before an unfinished declaration, an annotation as the last line of a
+    # block, a trailing annotation, and a lone `@`.
+    "live-edit-annotations.fab": {
+        "let": "keyword_declaration",
+        "fn": "keyword_declaration",
+        "return": "keyword_control",
+        "true": "boolean",
+    },
 }
 
 # (fixture, member word): the word after `.` must stay a plain identifier even
@@ -1040,6 +1061,8 @@ LOCALE_MEMBER_EXPECTATIONS = {
     "live-edit-en.fab": (),
     "records-en.fab": ("a", "b", "x", "y"),
     "live-edit-records.fab": (),
+    "annotations-own-line-en.fab": ("x",),
+    "live-edit-annotations.fab": (),
 }
 
 # (fixture, capture, text): each highlight query file must produce this
@@ -1150,6 +1173,35 @@ FIXTURE_CAPTURE_EXPECTATIONS = {
         ("operator", "="),
         ("punctuation.bracket", "{"),
         ("number", "1.0"),
+    ],
+    # #23 own-line attachment: the annotations capture as attributes on their
+    # own lines (single, stacked, and argument-carrying) while the declaration
+    # keywords keep their captures.
+    "annotations-own-line-en.fab": [
+        ("keyword", "import"),
+        ("keyword", "const"),
+        ("keyword", "class"),
+        ("keyword", "fn"),
+        ("keyword", "return"),
+        ("keyword", "main"),
+        ("type.builtin", "f32"),
+        ("attribute", "public"),
+        ("attribute", "json"),
+        ("attribute", "unstable"),
+        ("string", "\"outline only\""),
+        ("number", "0.5"),
+        ("variable", "tol"),
+        ("operator", "⇇"),
+    ],
+    # #23 torn annotation states: the floating and same-line annotations still
+    # capture as attributes, and the lone `@` keeps its operator capture.
+    "live-edit-annotations.fab": [
+        ("keyword", "fn"),
+        ("keyword", "let"),
+        ("keyword", "return"),
+        ("boolean", "true"),
+        ("attribute", "public"),
+        ("operator", "@"),
     ],
 }
 
