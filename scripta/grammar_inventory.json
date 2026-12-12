@@ -546,7 +546,7 @@
     },
     "hole_type": {
       "disposition": "pending",
-      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled."
+      "note": "Type surface; consumed by the #9 and #10 slices but not itself scheduled. Referenced by the lowered typed_constructor row; resolves to the word-position $_word stand-in (the bare `_` hole lexes as an ordinary identifier token)."
     },
     "qualified_type": {
       "disposition": "pending",
@@ -755,7 +755,7 @@
     },
     "expression": {
       "disposition": "pending",
-      "note": "Referenced by the lowered declaration rows; resolves to the newline-bounded token-soup stand-in ($_expr_soup) until the expression slice (#11) lowers it.",
+      "note": "Referenced by the lowered declaration and construction rows; resolves to the $_expr_construction stand-in (the flat soup plus the lowered record/JSON/finge construction primaries) until the expression slice (#11) lowers it.",
       "assigned": "#11"
     },
     "transfer": {
@@ -879,7 +879,8 @@
       "note": "Referenced by the lowered varia_decl/sit_decl rows; the default-bottom default resolves inside the $_expr_soup stand-in."
     },
     "call_expr": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered construction_source row; resolves to the $_expr_soup stand-in until the expression slice (#11) lowers the call chain."
     },
     "call_suffix": {
       "disposition": "pending"
@@ -933,7 +934,8 @@
       "disposition": "pending"
     },
     "array_element_list": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered typed_constructor (typed array arm); resolves to the $_expr_soup stand-in until the expression slice (#11) lowers the element family."
     },
     "array_element": {
       "disposition": "pending"
@@ -942,37 +944,29 @@
       "disposition": "pending"
     },
     "json_literal": {
-      "disposition": "pending",
-      "note": "JSON members also appear inside typed constructors.",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "json_member": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "typed_constructor": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "field_list": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "field_init": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "field_key": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "construction_source": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "json_value": {
       "disposition": "pending",
-      "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned."
+      "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned. Referenced by the lowered json_member row; resolves to the $_expr_soup stand-in (member values stay flat; nested json_object braces fall back with it)."
     },
     "json_object": {
       "disposition": "pending"
@@ -987,11 +981,11 @@
       "disposition": "pending"
     },
     "finge_expr": {
-      "disposition": "pending",
-      "assigned": "#10"
+      "disposition": "generated"
     },
     "qualified_ident": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered finge_expr row; resolves to the word-position $_word stand-in; dotted spellings fall back to the flat stream like union type spellings."
     },
     "praefixum_expr": {
       "disposition": "pending"

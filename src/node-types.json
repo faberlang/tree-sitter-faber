@@ -276,6 +276,10 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
@@ -285,6 +289,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -325,6 +333,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -519,6 +531,97 @@
     "fields": {},
     "children": {
       "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "insere_expr",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "construction_source",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -543,10 +646,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "insere_expr",
           "named": true
         },
         {
@@ -662,6 +761,254 @@
         },
         {
           "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "field_init",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "field_key",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "field_key",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "field_list",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "faber_newline",
+          "named": true
+        },
+        {
+          "type": "field_init",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "finge_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "field_list",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
           "named": true
         }
       ]
@@ -1000,7 +1347,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "ascii_string",
@@ -1636,11 +1983,19 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -1682,6 +2037,10 @@
         {
           "type": "string",
           "named": true
+        },
+        {
+          "type": "typed_constructor",
+          "named": true
         }
       ]
     }
@@ -1696,6 +2055,104 @@
       "types": [
         {
           "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "json_literal",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "faber_newline",
+          "named": true
+        },
+        {
+          "type": "json_member",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "json_member",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
           "named": true
         },
         {
@@ -2167,6 +2624,10 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
@@ -2176,6 +2637,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -2216,6 +2681,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -2290,11 +2759,19 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -2339,6 +2816,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -2514,11 +2995,19 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -2559,6 +3048,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -2715,11 +3208,19 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -2764,6 +3265,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -2860,6 +3365,93 @@
     }
   },
   {
+    "type": "typed_constructor",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "construction_source",
+          "named": true
+        },
+        {
+          "type": "field_list",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "line_comment",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "ut_field",
     "named": true,
     "fields": {},
@@ -2923,11 +3515,19 @@
           "named": true
         },
         {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
           "type": "guillemet_string",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
           "named": true
         },
         {
@@ -2968,6 +3568,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "typed_constructor",
           "named": true
         }
       ]

@@ -1,0 +1,58 @@
++++
+locale = "en"
++++
+# Record-construction fixture (locale = "en") for the #10 lowering slice:
+# record literals against block bodies — both open with `{`. The parser owns
+# the braces of the module-level record constructions (typed constructor,
+# hole-type constructor, JSON members, nested records) while the class, fn,
+# and entry bodies keep theirs as blocks; a `{` after a return-clause type
+# word (`→ f32 {`) is a fn body, never a record. The same record forms also
+# appear inside fn bodies in expression position (return value, call
+# argument, the `from` construction source — the en surface of the upstream
+# `ex` keyword), where the record stays part of the flat expression stream
+# (captures identical) until the expression slice lowers it. Every form here
+# is accepted by the pinned 1.35.0 compiler.
+
+import from "norma:console"
+
+# Module-level record construction: these braces are record braces.
+const Point origin = Point { x = 0.0, y = 0.0 }
+const Point hole = _ { x = 3.0, y = 4.0 }
+const Segment pair = Segment { a ← origin, b ← hole }
+const Segment nested = Segment { a ← Point { x = 1.0, y = 2.0 }, b ← origin }
+const json doc = { "a": 1.0, "b": [1.0, 2.0] }
+
+class Point {
+    mut f32 x
+    mut f32 y
+}
+
+class Segment {
+    mut Point a
+    mut Point b
+}
+
+fn build() → Point {
+    return Point { x = 1.0, y = 2.0 }
+}
+
+fn use(Point p) → f32 {
+    return p.x
+}
+
+fn length_sq(Segment s) → f32 {
+    let f32 dx ← s.a.x - s.b.x
+    return dx * dx
+}
+
+fn probe() → f32 {
+    let Point outer ← Point { x = 7.0, y = 8.0 }
+    let f32 seen ← use(outer)
+    let Point sourced ← Point { x = 5.0, y = 6.0 } from build()
+    return seen + use(sourced)
+}
+
+main {
+    let f32 total ← length_sq(pair) + probe()
+    let Point here ← Point { x ← total, y ← 0.0 }
+}

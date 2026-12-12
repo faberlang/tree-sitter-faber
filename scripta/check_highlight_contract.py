@@ -1000,6 +1000,29 @@ LOCALE_FIXTURE_EXPECTATIONS = {
         "fn": "keyword_declaration",
         "main": "keyword_control",
     },
+    # Record construction against block bodies (#10 slice): module-level
+    # constructors parse structurally; fn bodies keep the same forms in
+    # expression position. `from` is the en surface of the upstream `ex`
+    # construction-source keyword.
+    "records-en.fab": {
+        "class": "keyword_declaration",
+        "const": "keyword_declaration",
+        "fn": "keyword_declaration",
+        "import": "keyword_declaration",
+        "let": "keyword_declaration",
+        "main": "keyword_control",
+        "mut": "keyword_declaration",
+        "return": "keyword_control",
+        "from": "keyword_other",
+        "json": "builtin_type",
+        "f32": "builtin_type",
+    },
+    # Torn record states: tokens stay classified while the record/block
+    # brace is still open.
+    "live-edit-records.fab": {
+        "let": "keyword_declaration",
+        "fn": "keyword_declaration",
+    },
 }
 
 # (fixture, member word): the word after `.` must stay a plain identifier even
@@ -1015,6 +1038,8 @@ LOCALE_MEMBER_EXPECTATIONS = {
     "geometry-en.fab": ("map",),
     "geometry-la.fab": (),
     "live-edit-en.fab": (),
+    "records-en.fab": ("a", "b", "x", "y"),
+    "live-edit-records.fab": (),
 }
 
 # (fixture, capture, text): each highlight query file must produce this
@@ -1093,6 +1118,38 @@ FIXTURE_CAPTURE_EXPECTATIONS = {
         ("operator", "←"),
         ("operator", "*"),
         ("punctuation.bracket", "{"),
+    ],
+    # #10 record slice: the construction keywords, braces, arrows and the
+    # values inside record fields keep their captures wherever a record
+    # parses (structurally or flat).
+    "records-en.fab": [
+        ("keyword", "class"),
+        ("keyword", "const"),
+        ("keyword", "fn"),
+        ("keyword", "let"),
+        ("keyword", "return"),
+        ("keyword", "main"),
+        ("keyword", "from"),
+        ("type.builtin", "f32"),
+        ("type.builtin", "json"),
+        ("operator", "←"),
+        ("operator", "="),
+        ("operator", "→"),
+        ("punctuation.bracket", "{"),
+        ("punctuation.bracket", "}"),
+        ("number", "0.0"),
+        ("number", "1.0"),
+        ("string", "\"norma:console\""),
+        ("variable", "origin"),
+        ("variable", "nested"),
+    ],
+    "live-edit-records.fab": [
+        ("keyword", "let"),
+        ("keyword", "fn"),
+        ("operator", "←"),
+        ("operator", "="),
+        ("punctuation.bracket", "{"),
+        ("number", "1.0"),
     ],
 }
 

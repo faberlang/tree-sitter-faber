@@ -164,9 +164,50 @@ class RefResolutionTests(unittest.TestCase):
 
     def test_pending_row_uses_declared_stand_in(self) -> None:
         ctx = base_context()
-        self.assertEqual(ctx.ref_expr("expression", "x"), "$._expr_soup")
+        self.assertEqual(ctx.ref_expr("expression", "x"), "$._expr_construction")
         self.assertEqual(ctx.ref_expr("type_annotation", "x"), "$._word")
         self.assertEqual(ctx.ref_expr("statement_body", "x"), "$._statement_body")
+
+    def test_record_slice_stand_ins(self) -> None:
+        """The #10 construction rows' pending references resolve through the
+        declared mappings: the expression row to the construction stand-in
+        (flat soup plus the lowered construction primaries), the constructor
+        surface rows to the editor's own symbols."""
+        ctx = base_context()
+        self.assertEqual(ctx.ref_expr("type_annotation", "typed_constructor"), "$._word")
+        self.assertEqual(ctx.ref_expr("hole_type", "typed_constructor"), "$._word")
+        self.assertEqual(ctx.ref_expr("call_expr", "construction_source"), "$._expr_soup")
+        self.assertEqual(ctx.ref_expr("json_value", "json_member"), "$._expr_soup")
+        self.assertEqual(ctx.ref_expr("array_element_list", "typed_constructor"), "$._expr_soup")
+        self.assertEqual(ctx.ref_expr("qualified_ident", "finge_expr"), "$._word")
+        self.assertEqual(ctx.ref_expr("IDENTIFIER", "field_key"), "$._word")
+        self.assertEqual(ctx.ref_expr("STRING", "field_key"), "$.string")
+
+    def test_construction_stand_in_rule_lists_lowered_rows(self) -> None:
+        """The emitted _expr_construction stand-in exposes exactly the #10
+        construction primaries plus the flat soup, so record construction
+        materializes inside expression positions before #11 lowers the row."""
+        self.assertIn("$.typed_constructor", gg.STANDIN_RULES_TEXT)
+        self.assertIn("$.json_literal", gg.STANDIN_RULES_TEXT)
+        self.assertIn("$.finge_expr", gg.STANDIN_RULES_TEXT)
+        self.assertIn("$._expr_soup", gg.STANDIN_RULES_TEXT)
+
+    def test_construction_rows_carry_dynamic_edge(self) -> None:
+        """typed_constructor/json_literal/finge_expr emit prec.dynamic(1, …)
+        and block_stmt carries the same edge, so complete structural readings
+        outrank the flat soup while torn ones fall back error-free."""
+        self.assertEqual(gg.CONSTRUCTION_DYNAMIC_ROOTS, {"finge_expr", "json_literal", "typed_constructor"})
+        self.assertEqual(gg.BLOCK_BODY_RULES, {"block_stmt"})
+        self.assertEqual(gg.CONSTRUCTION_DYNAMIC_PRECEDENCE, 1)
+        rows = [
+            make_row("typed_constructor", "(type_annotation | hole_type) '{' field_list? '}' | '{' field_list '}'"),
+            make_row("block_stmt", "'{' statement* '}'"),
+        ]
+        ctx = base_context(rows)
+        lines = gg.lower_rule_lines(rows[0], ctx)
+        self.assertTrue(lines[0].lstrip().startswith("prec.dynamic(1, "))
+        lines = gg.lower_rule_lines(rows[1], ctx)
+        self.assertTrue(lines[0].lstrip().startswith("prec.dynamic(1, "))
 
     def test_unknown_reference_fails_loudly(self) -> None:
         ctx = base_context()
@@ -332,6 +373,102 @@ class MutationDemoTests(unittest.TestCase):
         original = gg.lower_rule_block(varia, self.ctx)
         committed = self.GRAMMAR_JS.read_text(encoding="utf-8")
         self.assertIn(original, committed)
+
+
+class RecordSliceMutationTests(unittest.TestCase):
+    """The issue #10 done-when: changing a record-construction production in
+    a temporary copy of the pinned rows changes the generated rule, while
+    the unmutated rows reproduce the committed rules byte-for-byte."""
+
+    GRAMMAR_JS = Path(__file__).resolve().parent.parent / "grammar.js"
+
+    RECORD_SLICE_ROWS = (
+        "typed_constructor",
+        "field_list",
+        "field_init",
+        "field_key",
+        "construction_source",
+        "json_literal",
+        "json_member",
+        "finge_expr",
+    )
+
+    def setUp(self) -> None:
+        pin = Path(__file__).resolve().parent.parent / ".faber-pin"
+        jsonl = None
+        for sha_dir in sorted(pin.glob("*")):
+            candidate = sha_dir / "grammar" / "sources" / "grammar.jsonl"
+            if candidate.is_file():
+                jsonl = candidate
+        if jsonl is None:
+            self.skipTest("pin cache unavailable (.faber-pin)")
+        self.rows = {row.id: row for row in parse_grammar_jsonl(jsonl.read_text(encoding="utf-8"))}
+        from radix_vocab import load_vocabulary, resolve_source_root
+
+        source = resolve_source_root(None)
+        vocab = load_vocabulary(source)
+        self.ctx = gg.LoweringContext(list(self.rows.values()), vocab, {
+            locale: gg.read_pack_tables(source / "locale" / locale / "pack.toml")["keywords"]
+            for locale in gg.HIGHLIGHT_LOCALES
+        })
+
+    def test_every_record_slice_row_is_lowered_and_committed(self) -> None:
+        """The assigned rows are in LOWERED_RULE_IDS and their lowered blocks
+        appear byte-exact in the committed grammar.js (no hand-copied bodies:
+        re-deriving them from the pinned rows must reproduce the file)."""
+        for rid in self.RECORD_SLICE_ROWS:
+            self.assertIn(rid, gg.LOWERED_RULE_IDS, rid)
+            row = self.rows[rid]
+            if row.id in self.ctx.nullable_rows:
+                self.fail(f"{rid} unexpectedly nullable")
+            self.assertIn(gg.lower_rule_block(row, self.ctx), self.GRAMMAR_JS.read_text(encoding="utf-8"))
+
+    def test_mutated_typed_constructor_changes_the_generated_rule(self) -> None:
+        typed = self.rows["typed_constructor"]
+        original = gg.lower_rule_block(typed, self.ctx)
+
+        # Mutation 1: the typed-constructor arm loses its construction source
+        # (the optional `ex call_expr` suffix), so the generated rule must
+        # stop referencing $.construction_source on that arm while the bare
+        # braced arm keeps it.
+        mutated_text = typed.rhs.replace("construction_source? | json_literal", "| json_literal")
+        self.assertNotEqual(mutated_text, typed.rhs)
+        changed = gg.lower_rule_block(make_row("typed_constructor", mutated_text, list(typed.keywords)), self.ctx)
+        self.assertNotEqual(original, changed)
+        self.assertIn("$.construction_source", original)
+        self.assertIn("$.construction_source", changed)  # bare-brace arm keeps it
+        self.assertLess(changed.count("$.construction_source"), original.count("$.construction_source"))
+
+        # Mutation 2: the JSON-member alternative is dropped entirely.
+        dropped_text = typed.rhs.replace(" | json_literal)", ")")
+        self.assertNotEqual(dropped_text, typed.rhs)
+        dropped = gg.lower_rule_block(make_row("typed_constructor", dropped_text, list(typed.keywords)), self.ctx)
+        self.assertNotIn("$.json_literal", dropped)
+        self.assertIn("$.json_literal", original)
+
+        # Determinism: lowering the same production twice is byte-stable.
+        self.assertEqual(original, gg.lower_rule_block(typed, self.ctx))
+
+    def test_mutated_field_init_changes_the_generated_rule(self) -> None:
+        field_init = self.rows["field_init"]
+        original = gg.lower_rule_block(field_init, self.ctx)
+
+        # The plain-field arrows collapse to `=` only: the generated rule
+        # must lose its ← alias while keeping the = alias.
+        mutated_text = field_init.rhs.replace("('←' | '=')", "'='")
+        self.assertNotEqual(mutated_text, field_init.rhs)
+        changed = gg.lower_rule_block(make_row("field_init", mutated_text, list(field_init.keywords)), self.ctx)
+        self.assertNotEqual(original, changed)
+        self.assertIn('\\u2190', original)
+        self.assertNotIn('\\u2190', changed)
+        self.assertIn('alias("=", $.operator)', changed)
+
+        # The conversion-directed arm is dropped: the ↤ alias disappears.
+        dropped_text = field_init.rhs.replace(" | (field_key '↤' expression via_clause? inline_default?)", "")
+        self.assertNotEqual(dropped_text, field_init.rhs)
+        dropped = gg.lower_rule_block(make_row("field_init", dropped_text, list(field_init.keywords)), self.ctx)
+        self.assertNotIn('\\u21a4', dropped)
+        self.assertIn('\\u21a4', original)
 
 
 if __name__ == "__main__":
