@@ -1,0 +1,24 @@
++++
+locale = "en"
++++
+# Torn annotation states (issue #23 live-edit companion). The compiler rejects
+# every form below, so this file exercises the recovery exception; the grammar
+# must still parse it with 0 ERROR / 0 MISSING while every token keeps its
+# kind, and a declaration that is still completable must keep its annotation
+# attached. Same-line annotation + declaration is E0353 in Faber 1.35.0 when
+# complete; while it is on screen the annotation must still attach. An
+# annotation as the last line of a block, an annotation with no declaration
+# after it, and a lone `@` keep the file error-free through the flat stream
+# and the floating program-level annotation.
+
+@ public fn torn() → bool {
+    return true
+}
+
+fn tail() → bool {
+    let bool x ← true
+    @ public
+}
+
+@ public
+@

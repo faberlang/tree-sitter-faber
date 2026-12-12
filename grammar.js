@@ -10,13 +10,13 @@ module.exports = grammar({
 
     extras: ($) => [/[ \t]+/],
 
-    conflicts: ($) => [[$.annotation], [$.annotation_arguments], [$._stmt_soup], [$.importa_sugar], [$.functio_decl, $.keyword_declaration], [$.fixum_decl, $.keyword_declaration], [$.array_destruct, $.object_destruct, $.keyword_declaration], [$.varia_decl, $.keyword_declaration], [$.sit_decl, $.keyword_declaration], [$.ref_decl, $.keyword_other], [$.kernel_decl, $.keyword_other], [$.genus_decl, $.keyword_declaration], [$.importa_record, $.keyword_declaration], [$.importa_sugar, $.keyword_declaration], [$.incipit_stmt, $.keyword_control], [$.importa_sugar, $.keyword_other], [$.nondum_functio_decl], [$.parameter, $.keyword_declaration], [$.parameter, $.keyword_other], [$.size_param, $.keyword_declaration], [$.generic_params, $.generic_param], [$.type_param_list], [$.size_param_list], [$.array_destruct, $.object_destruct], [$.nondum_method_decl], [$.publica, $.keyword_declaration], [$.selective_import, $.keyword_declaration], [$.named_import, $.keyword_declaration], [$.named_import], [$.func_modifier, $.keyword_control], [$.func_modifier, $.keyword_declaration], [$.callable_posture, $.keyword_other], [$.insere_expr, $.keyword_other], [$.varia_decl], [$.sit_decl], [$.kernel_mode, $.keyword_other], [$.genus_field_decl, $.keyword_declaration], [$.import_value_binding], [$.selective_import], [$.callable_posture], [$.generic_bound], [$.program, $.nondum_functio_decl], [$.block_stmt, $._token], [$.block_stmt, $.punctuation], [$._pattern_soup, $.punctuation], [$.json_literal, $.punctuation], [$.typed_constructor, $.punctuation], [$.json_literal, $.typed_constructor, $.punctuation], [$.finge_expr, $.keyword_other], [$._word, $._expr_soup], [$._expr_soup], [$._expr_construction, $.array_destruct, $.object_destruct], [$.finge_expr], [$._expr_construction, $.varia_decl], [$._expr_construction, $.sit_decl], [$.json_literal, $.typed_constructor], [$.typed_constructor], [$.field_init]],
+    conflicts: ($) => [[$.annotation], [$.annotation_arguments], [$._stmt_soup], [$.importa_sugar], [$.functio_decl, $.keyword_declaration], [$.fixum_decl, $.keyword_declaration], [$.array_destruct, $.object_destruct, $.keyword_declaration], [$.varia_decl, $.keyword_declaration], [$.sit_decl, $.keyword_declaration], [$.ref_decl, $.keyword_other], [$.kernel_decl, $.keyword_other], [$.genus_decl, $.keyword_declaration], [$.importa_record, $.keyword_declaration], [$.importa_sugar, $.keyword_declaration], [$.incipit_stmt, $.keyword_control], [$.importa_sugar, $.keyword_other], [$.nondum_functio_decl], [$.parameter, $.keyword_declaration], [$.parameter, $.keyword_other], [$.size_param, $.keyword_declaration], [$.generic_params, $.generic_param], [$.type_param_list], [$.size_param_list], [$.array_destruct, $.object_destruct], [$.nondum_method_decl], [$.publica, $.keyword_declaration], [$.selective_import, $.keyword_declaration], [$.named_import, $.keyword_declaration], [$.named_import], [$.func_modifier, $.keyword_control], [$.func_modifier, $.keyword_declaration], [$.callable_posture, $.keyword_other], [$.insere_expr, $.keyword_other], [$.varia_decl], [$.sit_decl], [$.kernel_mode, $.keyword_other], [$.genus_field_decl, $.keyword_declaration], [$.import_value_binding], [$.selective_import], [$.callable_posture], [$.generic_bound], [$.block_stmt, $._token], [$.block_stmt, $.punctuation], [$._pattern_soup, $.punctuation], [$.json_literal, $.punctuation], [$.typed_constructor, $.punctuation], [$.json_literal, $.typed_constructor, $.punctuation], [$.finge_expr, $.keyword_other], [$._word, $._expr_soup], [$._expr_soup], [$._expr_construction, $.array_destruct, $.object_destruct], [$.finge_expr], [$._expr_construction, $.varia_decl], [$._expr_construction, $.sit_decl], [$.json_literal, $.typed_constructor], [$.typed_constructor], [$.field_init], [$.nondum_functio_decl, $.binding_decl, $.functio_decl, $.kernel_decl, $.genus_decl, $.importa_decl, $.incipit_stmt, $._token], [$._floating_annotation, $.nondum_functio_decl, $.binding_decl, $.functio_decl, $.kernel_decl, $.genus_decl, $.importa_decl, $.incipit_stmt], [$._floating_annotation, $.nondum_functio_decl, $.functio_decl], [$._floating_annotation, $.binding_decl], [$._floating_annotation, $.kernel_decl], [$._floating_annotation, $.genus_decl], [$._floating_annotation, $.importa_decl], [$._floating_annotation, $.incipit_stmt], [$.nondum_functio_decl, $.binding_decl, $.functio_decl, $.kernel_decl, $.genus_decl, $.importa_decl, $.incipit_stmt], [$.binding_decl, $.block_stmt, $._token], [$.binding_decl], [$.kernel_decl, $.genus_decl, $.genus_member, $.nondum_method_decl], [$.kernel_decl, $.genus_member, $.nondum_method_decl], [$.nondum_functio_decl, $.functio_decl], [$.nondum_method_decl, $.functio_method_decl]],
 
     rules: {
         program: ($) =>
             seq(
                 optional($.frontmatter),
-                repeat(choice($.annotation, $._declaration, $._token)),
+                repeat(choice($._floating_annotation, $._declaration, $._token)),
             ),
 
         frontmatter: ($) =>
@@ -359,6 +359,16 @@ module.exports = grammar({
                 $.number,
             )),
 
+        // The floating program-level annotation is the recovery reading
+        // for a torn annotation with no declaration after it (an
+        // annotation as the last line of a file or block): recovery is a
+        // licensed exception. The negative edge keeps it strictly below
+        // every declaration reading that carries the annotation through
+        // the declaration prefix, so a well-formed annotation always
+        // attaches (the structural check enforces that).
+        _floating_annotation: ($) =>
+            prec.dynamic(-2, $.annotation),
+
         // ---- Lowered declaration rules -----------------------------
         // Bodies generated from the pinned grammar.jsonl productions
         // by scripta/generate_grammar.py; do not edit by hand.
@@ -526,9 +536,21 @@ module.exports = grammar({
 
         nondum_functio_decl: ($) =>
             prec.dynamic(6, seq(
-                    repeat($.annotation),
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
                     $.annotation,
-                    repeat($.annotation),
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
                     choice(alias("functio", $.keyword_declaration), alias("fn", $.keyword_declaration)),
                     $._word,
                     optional($.generic_params),
@@ -543,13 +565,22 @@ module.exports = grammar({
             ),
 
         binding_decl: ($) =>
-            prec.dynamic(2, choice(
-                    $.fixum_decl,
-                    $.varia_decl,
-                    $.sit_decl,
-                    $.ref_decl,
-                    $.array_destruct,
-                    $.object_destruct,
+            prec.dynamic(2, seq(
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
+                    choice(
+                        $.fixum_decl,
+                        $.varia_decl,
+                        $.sit_decl,
+                        $.ref_decl,
+                        $.array_destruct,
+                        $.object_destruct,
+                    ),
                 )
             ),
 
@@ -675,23 +706,38 @@ module.exports = grammar({
 
         functio_decl: ($) =>
             prec.dynamic(6, seq(
-                    choice(alias("functio", $.keyword_declaration), alias("fn", $.keyword_declaration)),
-                    $._word,
-                    optional($.generic_params),
-                    alias("(", $.punctuation),
-                    optional(seq($.parameter, repeat(seq(alias(",", $.punctuation), $.parameter)))),
-                    alias(")", $.punctuation),
-                    repeat(choice($.faber_newline, $.func_modifier)),
-                    optional($.callable_posture),
-                    optional($.return_clause),
-                    optional($.alternate_exit_clause),
-                    $._statement_body,
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
+                    seq(
+                        choice(alias("functio", $.keyword_declaration), alias("fn", $.keyword_declaration)),
+                        $._word,
+                        optional($.generic_params),
+                        alias("(", $.punctuation),
+                        optional(seq($.parameter, repeat(seq(alias(",", $.punctuation), $.parameter)))),
+                        alias(")", $.punctuation),
+                        repeat(choice($.faber_newline, $.func_modifier)),
+                        optional($.callable_posture),
+                        optional($.return_clause),
+                        optional($.alternate_exit_clause),
+                        $._statement_body,
+                    ),
                 )
             ),
 
         kernel_decl: ($) =>
             prec.dynamic(6, seq(
-                    repeat($.annotation),
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
                     choice(alias("nucleum", $.keyword_other), alias("kernel", $.identifier)),
                     $._word,
                     optional($.generic_params),
@@ -843,45 +889,75 @@ module.exports = grammar({
 
         genus_decl: ($) =>
             prec.dynamic(6, seq(
-                    choice(alias("genus", $.keyword_declaration), alias("class", $.keyword_declaration)),
-                    $._word,
-                    optional($.generic_params),
                     optional(
-                        seq(
-                            choice(alias("implet", $.keyword_other), alias("implements", $.keyword_other)),
-                            $.contract_ref,
-                            repeat(
-                                choice(
-                                    $.faber_newline,
-                                    seq(
-                                        choice(
-                                            alias(",", $.punctuation),
-                                            alias("\u2229", $.operator),
-                                        ),
-                                        $.contract_ref,
-                                    ),
-                                )
-                            ),
-                        )
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
                     ),
-                    alias("{", $.punctuation),
-                    repeat(choice($.faber_newline, $.genus_member)),
-                    alias("}", $.punctuation),
+                    seq(
+                        choice(alias("genus", $.keyword_declaration), alias("class", $.keyword_declaration)),
+                        $._word,
+                        optional($.generic_params),
+                        optional(
+                            seq(
+                                choice(alias("implet", $.keyword_other), alias("implements", $.keyword_other)),
+                                $.contract_ref,
+                                repeat(
+                                    choice(
+                                        $.faber_newline,
+                                        seq(
+                                            choice(
+                                                alias(",", $.punctuation),
+                                                alias("\u2229", $.operator),
+                                            ),
+                                            $.contract_ref,
+                                        ),
+                                    )
+                                ),
+                            )
+                        ),
+                        alias("{", $.punctuation),
+                        repeat(choice($.faber_newline, $.genus_member)),
+                        alias("}", $.punctuation),
+                    ),
                 )
             ),
 
         genus_member: ($) =>
             choice(
-                seq(repeat($.annotation), choice($.genus_field_decl, $.functio_method_decl)),
+                seq(
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
+                    choice($.genus_field_decl, $.functio_method_decl),
+                ),
                 $.kernel_decl,
                 $.nondum_method_decl,
             ),
 
         nondum_method_decl: ($) =>
             prec.dynamic(6, seq(
-                    repeat($.annotation),
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
                     $.annotation,
-                    repeat($.annotation),
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
                     choice(alias("functio", $.keyword_declaration), alias("fn", $.keyword_declaration)),
                     $._word,
                     optional($.generic_params),
@@ -943,7 +1019,17 @@ module.exports = grammar({
             ),
 
         importa_decl: ($) =>
-            prec.dynamic(2, choice($.importa_record, $.importa_sugar)),
+            prec.dynamic(2, seq(
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
+                    choice($.importa_record, $.importa_sugar),
+                )
+            ),
 
         importa_record: ($) =>
             seq(
@@ -1172,9 +1258,18 @@ module.exports = grammar({
 
         incipit_stmt: ($) =>
             prec.dynamic(6, seq(
-                    choice(alias("incipit", $.keyword_control), alias("main", $.keyword_control)),
-                    seq(optional(seq(choice(alias("argumenta", $.keyword_control), alias("args", $.keyword_control)), $._word)), optional(choice(alias("fiet", $.keyword_other), alias("async", $.keyword_other))), optional(seq(choice(alias("exitus", $.keyword_declaration), alias("exit", $.keyword_declaration)), $._expr_construction))),
-                    $.block_stmt,
+                    optional(
+                        prec.dynamic(1, seq(
+                            repeat(choice($.faber_newline, $.annotation)),
+                            $.annotation,
+                            repeat(choice($.faber_newline, $.annotation)),
+                        ))
+                    ),
+                    seq(
+                        choice(alias("incipit", $.keyword_control), alias("main", $.keyword_control)),
+                        seq(optional(seq(choice(alias("argumenta", $.keyword_control), alias("args", $.keyword_control)), $._word)), optional(choice(alias("fiet", $.keyword_other), alias("async", $.keyword_other))), optional(seq(choice(alias("exitus", $.keyword_declaration), alias("exit", $.keyword_declaration)), $._expr_construction))),
+                        $.block_stmt,
+                    ),
                 )
             ),
 
@@ -1182,6 +1277,12 @@ module.exports = grammar({
             choice(
                 $.line_comment,
                 $.faber_newline,
+                // A stray at_sign (the torn first keystroke of an
+                // annotation, before its name exists) keeps the flat
+                // stream error-free; wherever the annotation can
+                // complete, the annotation rule still owns it (recovery
+                // is a licensed exception).
+                $.at_sign,
                 $.keyword_control,
                 $.keyword_declaration,
                 $.keyword_other,

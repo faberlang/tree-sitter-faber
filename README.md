@@ -150,6 +150,7 @@ npm run fetch:oracle          # fetch + sha256-verify the pinned release binary
 npm test                      # highlight contract against the pinned release oracle
 npm run check:queries         # the two highlight query copies must be identical
 npm run test:parse            # fixtures parse with 0 ERROR / 0 MISSING nodes
+npm run check:structure       # statements match the compiler reference tree
 ```
 
 To generate against a **local compiler checkout** instead (experimental lexer
@@ -317,11 +318,19 @@ text is hand-copied. The design, reused by the #10/#11 slices:
   structural reading always outranks leftover flat fragments, while torn
   states keep parsing through the editor-owned flat stream without new
   `ERROR` nodes. GLR conflict sets are declared per unresolved state.
-- **Two documented adjustments.** (1) *Newline separation*: the compiler
+- **Three documented adjustments.** (1) *Newline separation*: the compiler
   treats newlines as trivia, the editor stream carries real newline tokens,
-  so repetitions of line-local items lower newline-tolerantly — except
-  leading `annotation*`, which stays line-local to leave the hand-owned
-  annotation family's boundaries untouched. (2) *Nullability*: tree-sitter
+  so repetitions of line-local items lower newline-tolerantly. (2)
+  *Annotation attachment* (issue #23): a leading `annotation*` lowers as the
+  annotation prefix — a non-empty, newline-tolerant run with a positive
+  `prec.dynamic` edge — so one or more own-line annotations attach across
+  the newlines to the declaration they modify, exactly as the compiler
+  attaches them. Roots whose own production lacks the prefix receive the
+  `statement` row's derived prefix; the hand-owned `annotation` rule itself
+  is untouched. The program-level sibling annotation lowers behind a
+  negative edge (`_floating_annotation`) as the recovery reading for a torn
+  annotation with no declaration after it — a declaration reading that
+  carries the annotation always outranks it. (3) *Nullability*: tree-sitter
   forbids empty-matching rules, so nullable productions (`param_list`,
   `entry_header`) are inlined at their reference sites.
 - **Tests.** `npm run test:vocab` also runs `scripta/test_lowering.py`: the
@@ -334,10 +343,9 @@ text is hand-copied. The design, reused by the #10/#11 slices:
 Known structural limits (highlighting is unaffected — the flat recovery
 stream keeps every token kind): union/generic type spellings after a binding
 name (`f32 ∪ none`, `list<Point>`) fall back to the flat stream because the
-type family is still pending, and cross-line `@ annotation` + `functio` pairs
-resolve through the flat stream because leading `annotation*` stays
-line-local (see above). `npm test` proves the contract against the pinned
-1.35.0 lexer for all fixtures.
+type family is still pending. `npm test` proves the contract against the
+pinned 1.35.0 lexer for all fixtures; own-line annotation attachment is no
+longer a limit — see [The compiler reference tree](#the-compiler-reference-tree).
 
 ### Lowered record construction
 
@@ -383,6 +391,54 @@ resolve through the declared stand-ins.
   `json_value` member values and the `construction_source` call expression
   resolve inside the `_expr_soup` stand-in; dotted `qualified_ident`
   spellings under `finge` fall back like union type spellings.
+
+---
+
+## The compiler reference tree
+
+Ruling (operator decision, 2026-12-11): **the compiler's parse tree is the
+reference tree.** `faber debug parse <file>` (the pinned release binary; `-`
+for stdin) emits one entry per top-level statement — `kind` (`Func`,
+`Class`, `Var`, `Import`, `Entry`, `Block`), `span` (body-relative byte
+offsets), `annotations` (each with its own `kind` and `span`), and
+`leading_trivia`. It is shallow: it does not descend into bodies. The
+generated grammar must reproduce that structure wherever the code is
+well-formed — each compiler statement corresponds to one tree-sitter node of
+a kind that maps to the compiler's kind, and every annotation the compiler
+attaches to that statement lies inside that node. The only licensed
+exceptions are **recovery** (torn or incomplete code), **lexical gaps**
+(constructs not yet tokenized), and **genuine ambiguity**. Anything else is a
+bug, not a "known fallback".
+
+`npm run check:structure` (`scripta/check_parse_structure.py`) enforces this
+for every fixture the pinned compiler parses successfully:
+
+- **Extent** — one named tree-sitter node ends exactly where the compiler
+  statement ends and starts at or before the statement and its annotations
+  (it may extend back over the statement's own leading trivia, and may not
+  overlap the previous statement).
+- **Kind** — the node's type maps to the compiler's statement kind through
+  `COMPILER_KIND_TO_TS_NODES` in the script (the one declared mapping; an
+  unmapped compiler kind fails loudly).
+- **Annotations** — every compiler annotation span is covered exactly by a
+  descendant of that node.
+
+Fixtures the compiler rejects (torn live-edit states) are skipped — that is
+the recovery exception, and `npm run test:parse` still requires them to parse
+with 0 `ERROR` / 0 `MISSING` nodes. Own-line, stacked, and argument-carrying
+annotations are covered by `fixtures/annotations-own-line-en.fab`
+(compiler-accepted; every statement matches the reference tree); torn
+annotation states — same-line annotation + declaration (E0353 when complete
+in 1.35.0), an annotation as the last line of a block, a trailing annotation,
+and a lone `@` — are covered by `fixtures/live-edit-annotations.fab`.
+
+Statements that still fail on **extent** for reasons owned by pending
+lowering are allowlisted in `scripta/parse_structure_allowlist.json`, each
+entry anchored by (fixture, kind, span) and naming its owning issue (#25
+declaration bodies behind the #11 statement/expression slices, #26 the import
+value-binding arm). The check fails on any mismatch not in the allowlist and
+on any allowlist entry that no longer matches a real failure; annotation-
+attachment and kind failures are never allowlistable.
 
 ---
 
@@ -571,6 +627,12 @@ highlighting here visibly.
 fails on any `ERROR`/`MISSING` node, so a construct the generated grammar
 cannot tokenize fails visibly even when the contract fixtures avoid it.
 
+`fixtures/annotations-own-line-en.fab` (compiler-accepted) and
+`fixtures/live-edit-annotations.fab` (torn states the compiler rejects) cover
+the own-line/stacked/same-line/argument-carrying annotation attachment that
+issue #23 fixed; the structural contract for them lives in
+[The compiler reference tree](#the-compiler-reference-tree).
+
 `npm run audit:corpus` runs the pinned corpus sample (`CORPUS_AUDIT_PATHS`, the
 first 25 sorted `corpus/*.fab` files of the pinned public export, fetched
 through the same pin cache; `FABER_CORPUS_ROOT`/`$RADIX_ROOT` still override).
@@ -614,6 +676,9 @@ Gates, in order:
    (includes the highlight-query copy identity check).
 7. `npm run check:queries` — the two highlight query copies agree (standalone).
 8. `npm run test:parse` — fixtures parse with 0 `ERROR` / 0 `MISSING` nodes.
+9. `npm run check:structure` — every compiler statement matches the generated
+   tree (see [The compiler reference tree](#the-compiler-reference-tree));
+   known-remaining extent failures are allowlisted with their owning issue.
 
 Deliberately **not** gated: `npm run check:pin-drift` (`extension.toml` `rev`
 == HEAD is unsatisfiable on a pre-merge branch, so it could never pass a PR;
