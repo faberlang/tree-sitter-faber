@@ -1,0 +1,33 @@
++++
+locale = "en"
++++
+# Live-edit record fixture (locale = "en"): mid-keystroke states around
+# record construction, where a record's `{` and a block's `{` collide.
+# Every state is a truncated or broken prefix of valid geometry code; the
+# parser must keep token highlighting alive on each without ERROR or
+# MISSING nodes, and never resolve a torn state by stealing another
+# construct's closing brace. These states are intentionally not valid
+# programs — they are what an editor shows between keystrokes.
+
+# state: type-like word, no initializer yet, then a lone `{` — block or
+# record body is undecidable while it is open; both readings stay live.
+let Point mid
+{
+
+# state: record literal with a trailing comma before the closing brace
+let Point torn ← Point { x = 1.0, }
+
+# state: empty braces after an initializer arrow — an empty record, an
+# empty block, or just braces not typed yet
+let Point blank ← {}
+
+# state: record literal that never closes
+let Point open ← Point { x = 1.0, y = 2.0
+
+# state: field half-typed inside an open record
+let Point half ← Point { x
+
+# state: a fn body block opened right after its return-clause type word,
+# then abandoned mid-statement
+fn torn(Segment s) → f32 {
+    let f32 dx ← Point { x =

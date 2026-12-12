@@ -339,6 +339,51 @@ resolve through the flat stream because leading `annotation*` stays
 line-local (see above). `npm test` proves the contract against the pinned
 1.35.0 lexer for all fixtures.
 
+### Lowered record construction
+
+Issue #10 lowers the geometry slice's construction families the same way:
+`typed_constructor`, `field_list`, `field_init`, `field_key`,
+`construction_source`, `json_literal`, `json_member`, and `finge_expr` are
+generated from the pinned productions; `hole_type`, `call_expr`,
+`json_value`, `array_element_list`, and `qualified_ident` stay pending and
+resolve through the declared stand-ins.
+
+- **How records enter the parse.** The pending `expression` row resolves to
+  `_expr_construction` — the flat soup plus the three lowered construction
+  primaries (`typed_constructor`, `json_literal`, `finge_expr`), which is
+  exactly how upstream reaches them (`primary`/`unary_expr`). So record
+  construction materializes in every expression position the lowered
+  declarations already own (initializers, field values, default parameters,
+  `exitus`), without claiming the expression row itself.
+- **Record versus block.** Both open with `{`; the decision is the same
+  dynamic layering as the declaration roots, one level down: the
+  construction roots carry `prec.dynamic(1)` (below leaf bindings' 2), so a
+  *complete* record reading deterministically outranks the flat soup covering
+  the same tokens — including the brace-only constructor arm — while a torn
+  record (open brace, trailing comma, half-typed field) cannot complete and
+  the soup reading keeps the state error-free. Statement-level braces are
+  never in record positions: `fn … → f32 {`, `class … {`, and `main {` bodies
+  are owned by the container declarations and `block_stmt` (which itself
+  carries `prec.dynamic(1)` so a complete fn/genus/entry body outranks the
+  head-only flat reading). Fixtures: `fixtures/records-en.fab` (compiler-
+  accepted forms, structural module-level constructors, in-body expression
+  records) and `fixtures/live-edit-records.fab` (torn states).
+- **The flat soup is a loser, not an equal.** `_expr_soup` now carries the
+  same negative edge as its statement sibling `_stmt_soup`
+  (`prec.dynamic(-1)`): a flat leftover must never outrank a structural
+  reading that covers the same tokens. This is what makes the type-anchored
+  record (`Point { … }`) beat "soup eats the type word, then a brace-only
+  record", and it let several GLR conflict sets become unnecessary — the
+  declared list is exactly what `tree-sitter generate` demands.
+- **Known fallbacks** (capture-identical; the flat stream keeps every token
+  kind): records inside fn/entry bodies stay flat until #11 lowers the
+  expression/statement fabric (record literals after a fn body likewise —
+  the parser keeps them error-free and capture-identical); multi-line record
+  bodies fall back when the newline falls outside a field-list repetition;
+  `json_value` member values and the `construction_source` call expression
+  resolve inside the `_expr_soup` stand-in; dotted `qualified_ident`
+  spellings under `finge` fall back like union type spellings.
+
 ---
 
 ## Repository layout

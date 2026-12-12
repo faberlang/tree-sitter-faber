@@ -58,9 +58,14 @@ LOWERED_RULE_IDS: frozenset[str] = frozenset({
     "block_stmt",
     "callable_posture",
     "const_init",
+    "construction_source",
     "contract_ref",
     "entry_header",
     "ex_field",
+    "field_init",
+    "field_key",
+    "field_list",
+    "finge_expr",
     "fixum_decl",
     "func_modifier",
     "functio_decl",
@@ -83,6 +88,8 @@ LOWERED_RULE_IDS: frozenset[str] = frozenset({
     "importa_sugar",
     "incipit_stmt",
     "insere_expr",
+    "json_literal",
+    "json_member",
     "kernel_decl",
     "kernel_mode",
     "name_slot",
@@ -101,6 +108,7 @@ LOWERED_RULE_IDS: frozenset[str] = frozenset({
     "sit_decl",
     "size_param",
     "size_param_list",
+    "typed_constructor",
     "type_param_list",
     "ut_field",
     "varia_decl",
@@ -140,25 +148,31 @@ EDITOR_ROW_SYMBOLS: dict[str, str] = {
     "nondum_annotation": "$.annotation",
 }
 
-# Pending upstream rows that lowered declaration productions reference resolve
-# to these declared stand-ins until the row's own slice lowers it. Each
-# stand-in is token-for-token compatible with the flat recovery stream (see
-# the stand-in rule comments emitted into grammar.js), so highlighting is
-# unchanged while the referenced family is pending. #10/#11 replace these
-# entries by lowering the rows and flipping their inventory dispositions.
+# Pending upstream rows that lowered declaration and construction productions
+# reference resolve to these declared stand-ins until the row's own slice
+# lowers it. Each stand-in is token-for-token compatible with the flat
+# recovery stream (see the stand-in rule comments emitted into grammar.js),
+# so highlighting is unchanged while the referenced family is pending. #11
+# replaces these entries by lowering the rows and flipping their inventory
+# dispositions.
 PENDING_ROW_STANDINS: dict[str, str] = {
+    "array_element_list": "$._expr_soup",
     "array_pattern": "$._pattern_soup",
     "assignment": "$._expr_soup",
     "await_rhs": "$._expr_soup",
     "bits_param": "$._expr_soup",
+    "call_expr": "$._expr_soup",
     "concrete_type": "$._word",
     "decimal_param": "$._expr_soup",
-    "expression": "$._expr_soup",
+    "expression": "$._expr_construction",
     "float_param": "$._expr_soup",
+    "hole_type": "$._word",
     "inline_default": "$._expr_soup",
+    "json_value": "$._expr_soup",
     "object_pattern": "$._pattern_soup",
     "page_param": "$._expr_soup",
     "policy_param_list": "$._expr_soup",
+    "qualified_ident": "$._word",
     "signed_param": "$._expr_soup",
     "statement": "$._statement",
     "statement_body": "$._statement_body",
@@ -529,16 +543,49 @@ CONTAINER_DECLARATION_ROOTS: frozenset[str] = frozenset({
 
 CONTAINER_DYNAMIC_PRECEDENCE = 6
 
+# Construction roots lowered by #10 (record/JSON construction and the finge
+# shape expression). They surface inside expression positions through the
+# `expression` stand-in, where they compete with the flat `_expr_soup`
+# reading of the same tokens; the positive dynamic edge makes a complete
+# construction reading deterministically outrank the flat one, while a torn
+# construction (open brace, trailing comma) cannot complete and the soup
+# reading keeps the state error-free. Below the leaf bindings' edge (2):
+# a construction is a leaf value inside a declaration, never a container
+# that should outrank one.
+CONSTRUCTION_DYNAMIC_ROOTS: frozenset[str] = frozenset({
+    "finge_expr",
+    "json_literal",
+    "typed_constructor",
+})
+
+CONSTRUCTION_DYNAMIC_PRECEDENCE = 1
+
+# Block bodies (`block_stmt`, the `{ statements }` of every container) carry
+# the same edge as the construction roots: their flat alternative — a
+# statement_body soup that swallows only the opening brace and leaves the
+# body to the token stream — otherwise ties a complete container reading,
+# and the surviving flat version drags every later line of the module into
+# its token-run context, which is where record readings silently degrade to
+# soup. A complete block always outranks it; torn bodies still fall back.
+BLOCK_BODY_RULES: frozenset[str] = frozenset({"block_stmt"})
+
 
 def lower_rule_lines(row, ctx: LoweringContext) -> list[str]:
     """The grammar.js body lines for one upstream row; line 0 carries the
     body indent, continuation lines their own deeper padding. Declaration
-    roots carry prec.dynamic (containers above leaf bindings) so error-free
-    structural readings deterministically outrank flat leftovers; rules
-    outside LOWERED_DECLARATION_ROOTS carry none, leaving the annotation
-    family's resolution exactly as the hand-owned grammar settles it."""
+    roots carry prec.dynamic (containers above leaf bindings), block bodies
+    and the #10 construction roots carry a smaller positive edge so a
+    complete structural reading outranks the flat soup it competes with;
+    rules outside those sets carry none, leaving the annotation family's
+    resolution exactly as the hand-owned grammar settles it."""
     node = _newline_tolerant(parse_rhs(row.rhs, row.id))
     pad = " " * _BODY_INDENT
+    if row.id in CONSTRUCTION_DYNAMIC_ROOTS or row.id in BLOCK_BODY_RULES:
+        body = _render_lines(node, ctx, row.id, _BODY_INDENT + 4)
+        prec = f"prec.dynamic({CONSTRUCTION_DYNAMIC_PRECEDENCE}, "
+        if len(body) == 1:
+            return [pad + prec + body[0] + ")"]
+        return [pad + prec + body[0]] + body[1:] + [pad + ")"]
     if row.id in CONTAINER_DECLARATION_ROOTS:
         prec_value = CONTAINER_DYNAMIC_PRECEDENCE
     elif row.id in LOWERED_DECLARATION_ROOTS:
@@ -566,7 +613,7 @@ def lower_rule_block(row, ctx: LoweringContext) -> str:
 #   _word          — one word-position token (the IDENTIFIER mapping): any
 #                    registry keyword keeps its keyword node, so name slots
 #                    stay capture-identical (fn main, let i in torn states).
-#   _expr_soup     — the pending expression/assignment families (#10/#11): a
+#   _expr_soup     — the pending expression/assignment families (#11): a
 #                    single-line token run over every token kind the flat
 #                    stream lexes (all word buckets included), so whatever
 #                    the soup consumes keeps the exact node kind the flat
@@ -574,7 +621,18 @@ def lower_rule_block(row, ctx: LoweringContext) -> str:
 #                    whichever parse survives; the flat stream separates
 #                    statements with newline tokens, so the soup cannot cross
 #                    a statement boundary. Structural readings win through
-#                    prec.dynamic on the declaration roots.
+#                    prec.dynamic on the declaration and construction roots,
+#                    and the soup carries the same negative edge as its
+#                    statement sibling (_stmt_soup): a flat leftover must
+#                    never outrank a structural reading that covers the same
+#                    tokens — without it, "soup eats the type word, then a
+#                    brace-only record" would beat the type-anchored record
+#                    and mis-attribute the enclosing brace.
+#   _expr_construction — the pending expression row itself (#11): the flat
+#                    soup plus the lowered #10 construction primaries, which
+#                    upstream reaches through primary/unary_expr, so record
+#                    and JSON constructions materialize in expression
+#                    positions before the expression slice lowers the row.
 #   _stmt_soup     — the pending statement family inside a block: the flat
 #                    token stream itself, bounded by the block's braces.
 #   _statement     — a lowered binding declaration or the flat token stream,
@@ -595,7 +653,7 @@ STANDIN_RULES_TEXT = (
     "                $.keyword_other,\n"
     "            ),\n\n"
     "        _expr_soup: ($) =>\n"
-    "            repeat1(\n"
+    "            prec.dynamic(-1, repeat1(\n"
     "                choice(\n"
     "                    $.ascii_string,\n"
     "                    $.backtick_string,\n"
@@ -614,6 +672,13 @@ STANDIN_RULES_TEXT = (
     "                    $.punctuation,\n"
     "                    $.string,\n"
     "                ),\n"
+    "            )),\n\n"
+    "        _expr_construction: ($) =>\n"
+    "            choice(\n"
+    "                $.finge_expr,\n"
+    "                $.json_literal,\n"
+    "                $.typed_constructor,\n"
+    "                $._expr_soup,\n"
     "            ),\n\n"
     "        _stmt_soup: ($) => prec.dynamic(-1, repeat1($._token)),\n\n"
     "        _statement_body: ($) => choice($.block_stmt, $._expr_soup),\n\n"
@@ -658,17 +723,16 @@ def build_lowered_rules_section(rows: list, ctx: LoweringContext) -> str:
 # GLR conflict sets. The first two are the pre-existing annotation conflicts;
 # the rest pair the flat token stream with the structural roots so torn
 # states keep the flat parse while complete declarations take the structural
-# one, and let the ambiguous production shapes explore both readings.
+# one, and let the ambiguous production shapes explore both readings. The
+# list is exactly what `tree-sitter generate` demands on the committed
+# grammar: sets the flat soup's negative edge resolves statically (the #9
+# annotation-boundary pairs, the #10 single-symbol const_init/ref_decl/
+# parameter sets, the construction stand-in's own word/soup pairs) are gone.
 CONFLICT_SETS: tuple[tuple[str, ...], ...] = (
     ("$.annotation",),
     ("$.annotation_arguments",),
     ("$._stmt_soup",),
     ("$.importa_sugar",),
-    # Annotation continuation boundary: keep the braced/argument readings
-    # explored so the full annotation (dynamic +2 on the continuation) wins
-    # over the partial + flat-soup reading.
-    ("$.annotation", "$.braced_annotation"),
-    ("$.annotation", "$.annotation_arguments"),
     ("$.functio_decl", "$.keyword_declaration"),
     ("$.fixum_decl", "$.keyword_declaration"),
     ("$.array_destruct", "$.object_destruct", "$.keyword_declaration"),
@@ -685,8 +749,6 @@ CONFLICT_SETS: tuple[tuple[str, ...], ...] = (
     ("$.parameter", "$.keyword_declaration"),
     ("$.parameter", "$.keyword_other"),
     ("$.size_param", "$.keyword_declaration"),
-    ("$._word", "$.generic_params", "$.generic_param"),
-    ("$.generic_param",),
     ("$.generic_params", "$.generic_param"),
     ("$.type_param_list",),
     ("$.size_param_list",),
@@ -700,24 +762,36 @@ CONFLICT_SETS: tuple[tuple[str, ...], ...] = (
     ("$.func_modifier", "$.keyword_declaration"),
     ("$.callable_posture", "$.keyword_other"),
     ("$.insere_expr", "$.keyword_other"),
-    ("$.const_init",),
     ("$.varia_decl",),
     ("$.sit_decl",),
-    ("$.ref_decl",),
     ("$.kernel_mode", "$.keyword_other"),
     ("$.genus_field_decl", "$.keyword_declaration"),
     ("$.import_value_binding",),
     ("$.selective_import",),
     ("$.callable_posture",),
-    ("$.parameter",),
-    ("$.kernel_decl", "$.genus_decl", "$.genus_member", "$.nondum_method_decl"),
     ("$.generic_bound",),
-    ("$.nondum_functio_decl", "$.kernel_decl", "$._token"),
     ("$.program", "$.nondum_functio_decl"),
     ("$.block_stmt", "$._token"),
     ("$.block_stmt", "$.punctuation"),
-    ("$._statement_body",),
     ("$._pattern_soup", "$.punctuation"),
+    # #10 record-construction layering: the lowered construction roots, the
+    # word/soup readings they compete with inside expression positions, and
+    # their own brace/call continuations stay explorable together so complete
+    # constructions win on their prec.dynamic edge while torn ones fall back
+    # to the flat stream.
+    ("$.json_literal", "$.punctuation"),
+    ("$.typed_constructor", "$.punctuation"),
+    ("$.json_literal", "$.typed_constructor", "$.punctuation"),
+    ("$.finge_expr", "$.keyword_other"),
+    ("$._word", "$._expr_soup"),
+    ("$._expr_soup",),
+    ("$._expr_construction", "$.array_destruct", "$.object_destruct"),
+    ("$.finge_expr",),
+    ("$._expr_construction", "$.varia_decl"),
+    ("$._expr_construction", "$.sit_decl"),
+    ("$.json_literal", "$.typed_constructor"),
+    ("$.typed_constructor",),
+    ("$.field_init",),
 )
 
 
@@ -867,8 +941,8 @@ def build_grammar_js(
     return (
         JS_GENERATED_HEADER
         + "// Faber tree-sitter grammar — token highlighting, annotation structure,\n"
-        + "// and the lowered declaration slice. Deeper statement and expression\n"
-        + "// structure remains intentionally out of scope.\n\n"
+        + "// and the lowered declaration and record-construction slices. Deeper\n"
+        + "// statement and expression structure remains intentionally out of scope.\n\n"
         + "module.exports = grammar({\n"
         + "    name: 'faber',\n\n"
         + "    externals: ($) => [$.line_comment, $.faber_newline],\n\n"
