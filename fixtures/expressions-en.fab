@@ -1,0 +1,37 @@
++++
+locale = "en"
++++
+# Expression grouping and precedence fixture (locale = "en") for the #11
+# lowering slice: arithmetic, comparison, equality, logical, bitwise, shift,
+# range, coalesce, unary, rounding, ternary, and conversion-directed
+# assignments. Every form here is accepted by the pinned 1.35.0 compiler.
+
+const int mul_over_add = 1 + 2 * 3
+const int grouped_add = (1 + 2) * 3
+const int left_assoc_sub = 10 - 3 - 2
+const int unary_tighter = -2 * 3 + 4
+const int nested_group = ((1 + 2) * (9 - 4)) ÷ 3
+const int min_max = 1 ⊔ 2 ⊓ 3
+const int bitwise_prec = 1 ∨ 2 ⊻ 3 ∧ 4
+const int shift_add = 1 + 2 ⇐ 3
+const bool cmp_over_eq = 1 + 2 ≺ 4 and 3 * 2 ≻ 5 or 1 ≢ 2
+const bool eq_chain = 1 ≡ 1 and 2 ≅ 2 and 3 ≇ 4
+const bool neg_logic = ¬false and true
+const int tern_sym = true ✓ 1 + 2 ✗ 4
+const int tern_kw = when true then 1 + 2 else 4
+const int floor_expr = ⌊1.5 + 2.5⌋
+const int ceil_expr = ⌈1.5 * 2.0⌉
+
+fn compute(int a, int b) → int {
+    let int sum ← a + b * 2
+    let int grouped ← (a + b) * 2
+    let int stepped ← a - b - 1
+    let int coerced ↤ 3.5 via floor ⊥ 0
+    return sum + grouped + stepped + coerced
+}
+
+fn check(int a, int b) → bool {
+    let bool ordered ← a + 1 ≺ b * 2 and b ≻ 0 or a ≡ 0
+    let bool member ← a ∈ [1, 2, 3]
+    return ordered and member
+}
