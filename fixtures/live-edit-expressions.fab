@@ -1,0 +1,37 @@
++++
+locale = "en"
++++
+# Live-edit expression fixture (locale = "en") for the #11 lowering slice:
+# torn mid-keystroke states around arithmetic, grouping, comparison, ternary,
+# and rounding expressions. Every state must parse with 0 ERROR / 0 MISSING
+# nodes and keep its highlight captures intact while incomplete.
+
+# state: dangling additive operator
+let int a ← 1 +
+
+# state: dangling multiplicative operator after grouping
+let int b ← (1 + 2) *
+
+# state: unclosed parenthesized group
+let int c ← (1 + 2 * 3
+
+# state: unclosed nested group inside comparison
+let bool d ← (a + 1 ≺ b *
+
+# state: dangling unary prefix operator
+let int e ← -
+
+# state: dangling logical operator
+let bool f ← true and
+
+# state: incomplete ternary missing else branch
+let int g ← when true then 1 + 2
+
+# state: incomplete symbolic ternary
+let int h ← true ✓ 1 + 2 ✗
+
+# state: unclosed rounding delimiter
+let int r ← ⌊1.5 + 2.5
+
+# state: dangling range operator
+let int k ← 0 ‥
