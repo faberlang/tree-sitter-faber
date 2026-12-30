@@ -9,7 +9,7 @@
     },
     "MATH_WORD": {
       "disposition": "pending",
-      "note": "No dedicated editor token: math prefix words lex as ordinary identifiers (same policy as contextual keywords). Editor-owned vs lowering-slice classification not yet settled."
+      "note": "Capture-pending lexical terminal referenced by the lowered unary_expr row; resolves through EDITOR_ROW_SYMBOLS to $.identifier (math prefix words lex as ordinary identifiers, same policy as contextual keywords), so a math-prefix reading stays capture-identical with the flat stream."
     },
     "NUMBER": {
       "disposition": "editor-owned",
@@ -514,7 +514,7 @@
     },
     "type_annotation": {
       "disposition": "pending",
-      "note": "Referenced by the lowered declaration rows; resolves to the editor's word-position stand-in ($_word: one keyword-or-identifier token) until the type family is lowered. Union/generic type spellings fall back to the flat stream."
+      "note": "Referenced by the lowered declaration rows and the lowered equality_tail row; resolves to the editor's word-position stand-in ($_word: one keyword-or-identifier token), so union/intersection spellings fall back flat until the type slice lowers it."
     },
     "concrete_type": {
       "disposition": "pending",
@@ -754,20 +754,17 @@
       "disposition": "pending"
     },
     "expression": {
-      "disposition": "pending",
-      "note": "Referenced by the lowered declaration and construction rows; resolves to the $_expr_construction stand-in (the flat soup plus the lowered record/JSON/finge construction primaries) until the expression slice (#11) lowers it.",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "transfer": {
-      "disposition": "pending"
+      "disposition": "generated"
     },
     "value_marker": {
       "disposition": "pending",
-      "note": "Referenced by the lowered varia_decl/sit_decl rows; own/copy are keyword tokens inside the $_expr_soup stand-in."
+      "note": "Referenced by the lowered varia_decl/sit_decl rows; own/penes/copy/exemplum resolve through the dedicated $_value_marker stand-in (avoiding an optional soup prefix directly before expression)."
     },
     "assignment": {
-      "disposition": "pending",
-      "note": "Referenced by the lowered varia_decl/sit_decl rows; resolves to the $_expr_soup stand-in until #11."
+      "disposition": "generated"
     },
     "inc_dec_stmt": {
       "disposition": "pending"
@@ -776,84 +773,64 @@
       "disposition": "pending"
     },
     "ternary": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "aut_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "et_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "equality": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "equality_tail": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "comparison": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "format_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "bitwise_or_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "bitwise_xor_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "bitwise_and_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "shift_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "range_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "range_tail": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "additive_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "multiplicative_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "vel_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "vel_rhs": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "vel_range_tail": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "unary_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "rounding_expr": {
-      "disposition": "pending",
-      "assigned": "#11"
+      "disposition": "generated"
     },
     "gradient_expr": {
       "disposition": "pending"
@@ -865,22 +842,21 @@
       "disposition": "pending"
     },
     "cast_expr": {
-      "disposition": "pending"
+      "disposition": "pending",
+      "note": "Referenced by the lowered unary_expr row; resolves to the $_expr_construction stand-in (literals, grouped_expr, array literals, json_literal, and postfix member/call/index chains — with no inner recovery soup) until the call-expression slice lowers the cast/call/primary chain."
     },
     "conversio_expr": {
       "disposition": "pending"
     },
     "via_clause": {
-      "disposition": "pending",
-      "note": "Referenced by the lowered varia_decl/sit_decl rows; via + identifier resolves inside the $_expr_soup stand-in."
+      "disposition": "generated"
     },
     "inline_default": {
-      "disposition": "pending",
-      "note": "Referenced by the lowered varia_decl/sit_decl rows; the default-bottom default resolves inside the $_expr_soup stand-in."
+      "disposition": "generated"
     },
     "call_expr": {
       "disposition": "pending",
-      "note": "Referenced by the lowered construction_source row; resolves to the $_expr_soup stand-in until the expression slice (#11) lowers the call chain."
+      "note": "Referenced by the lowered construction_source row; resolves to the $_expr_soup stand-in. The #11 expression slice lowered the operator fabric around it, not the call chain (primary and its argument family stay pending for the statement/call slice)."
     },
     "call_suffix": {
       "disposition": "pending"
@@ -935,7 +911,7 @@
     },
     "array_element_list": {
       "disposition": "pending",
-      "note": "Referenced by the lowered typed_constructor (typed array arm); resolves to the $_expr_soup stand-in until the expression slice (#11) lowers the element family."
+      "note": "Referenced by the lowered typed_constructor (typed array arm); resolves to the $_expr_soup stand-in. Lowering it would pull the argument/template_argument/call_marker family, which belongs to the call/argument slice, not #11."
     },
     "array_element": {
       "disposition": "pending"
@@ -966,7 +942,7 @@
     },
     "json_value": {
       "disposition": "pending",
-      "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned. Referenced by the lowered json_member row; resolves to the $_expr_soup stand-in (member values stay flat; nested json_object braces fall back with it)."
+      "note": "JSON document surface, adjacent to the #10 record-construction slice; not yet assigned. Referenced by the lowered json_member row; resolves to the $_expr_soup stand-in (member values stay flat; nested json_object braces fall back the same way)."
     },
     "json_object": {
       "disposition": "pending"
@@ -1247,8 +1223,7 @@
       "note": "New upstream row at the 1.35 pin (live/rewrite); new 1.35 async/await family (await statement); not yet classified."
     },
     "await_rhs": {
-      "disposition": "pending",
-      "note": "Planned upstream row referenced by the lowered binding rows; resolves to the $_expr_soup stand-in until it lands."
+      "disposition": "generated"
     },
     "siste_stmt": {
       "disposition": "pending",

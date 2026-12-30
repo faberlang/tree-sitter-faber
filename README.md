@@ -269,11 +269,12 @@ the generator:
   `grammar.js`. A `generated` claim is proven by membership in
   `LOWERED_RULE_IDS` in `scripta/generate_grammar.py`; the check fails on
   either side of that match (marked generated but not lowered, or lowered but
-  not marked). Today the set holds the **declaration slice** (issue #9, 54
-  rows): bindings, function/kernel/entry heads and their scaffolding
-  (parameters, generics, modifiers, return clauses, block bodies), genus
-  declarations with fields, and the whole import family. See
-  [Lowered declaration rules](#lowered-declaration-rules).
+  not marked). Today the set holds the **declaration slice** (issue #9),
+  **record construction slice** (issue #10), and **expression slice** (issue
+  #11, 88 rows total). See
+  [Lowered declaration rules](#lowered-declaration-rules),
+  [Lowered record construction](#lowered-record-construction), and
+  [Lowered expressions](#lowered-expressions).
 - **`editor-owned`** — deliberately not lowered from upstream: recovery
   behaviour, lexical gaps, ambiguity resolution, or highlighting-only
   structure the editor grammar owns by hand (the frontmatter/sidecar metadata
@@ -391,6 +392,61 @@ resolve through the declared stand-ins.
   `json_value` member values and the `construction_source` call expression
   resolve inside the `_expr_soup` stand-in; dotted `qualified_ident`
   spellings under `finge` fall back like union type spellings.
+
+### Lowered expressions
+
+Issue #11 lowers the arithmetic/comparison expression fabric (26 upstream rows:
+`expression` through `assignment`, `transfer`, `ternary`, `aut_expr`,
+`et_expr`, `equality`, `equality_tail`, `comparison`, `format_expr`,
+`bitwise_or_expr`, `bitwise_xor_expr`, `bitwise_and_expr`, `shift_expr`,
+`range_expr`, `range_tail`, `additive_expr`, `multiplicative_expr`,
+`vel_expr`, `vel_rhs`, `vel_range_tail`, `unary_expr`, `rounding_expr`, plus
+`await_rhs`, `via_clause`, and `inline_default`).
+
+- **Mechanical `prec.left` / `prec.right` lowering.** Rather than emitting a
+  17-level stratified nonterminal ladder (which explodes LR states and wraps
+  every literal in 18 nested nodes), `discover_expression_ladder()` in
+  `scripta/generate_grammar.py` walks the pinned `expression` chain in
+  `grammar.jsonl`, assigns precedence integers `1..17` from the upstream tier
+  order, infers left- vs right-associativity from tier self-recursion
+  (`assignment`, `ternary`, `unary_expr` right-associative; binary tiers
+  left-associative), and emits each tier over a single hidden recursive
+  `$._expr` union. Helper tail rows (`equality_tail`, `range_tail`, `vel_rhs`,
+  `vel_range_tail`) are mechanically inlined into their parent tier's
+  `prec.left` body so Tree-sitter resolves operator precedence statically.
+- **Documented overrides and stand-ins.**
+  1. *Grouping and primary/postfix stand-in*: while `cast_expr` / `call_expr` /
+     `primary` remain pending, `cast_expr` resolves to `_expr_construction` —
+     literals, keyword primaries (`ego`/`self`, `null`/`nulla`, `none`/`nihil`),
+     `grouped_expr` (`'(' $._expr ')'`), `_expr_array`, and `json_literal`,
+     followed by left-associative postfix chains (`.member`, `(args)`, `[idx]`
+     at precedence 18).
+  2. *Recovery soup only at top-level `expression`*: `expression` is
+     `choice($.typed_constructor, $._expr, $._expr_soup)` with static `prec(-1)`
+     and `prec.dynamic(-1)` on `_expr_soup`, so `_expr_soup` never sits inside
+     the recursive operator tiers. Torn expressions and pending forms (such as
+     lambdas) fall back cleanly without GLR conflict explosions.
+  3. *Line-local expressions and block soup*: expression tiers stay line-local
+     (multi-line expressions remain a documented divergence, capture-identical
+     and error-free via recovery); `_stmt_soup` inside `block_stmt` is
+     likewise line-local (`_stmt_token` excludes `faber_newline`), preventing a
+     pending statement line from crossing a newline and swallowing the next
+     line's `binding_decl`.
+  4. *Purely-lexical token collapsing*: keyword and builtin-type spellings not
+     referenced individually by any lowered/structural rule (and not shared
+     across multiple buckets) collapse into a single `token(choice(...))` per
+     bucket (sharing `_builtin_type_lexeme` between `builtin_type` and
+     `annotation_value_type`), keeping `TOKEN_COUNT`, `LARGE_STATE_COUNT`, and
+     `src/parser.c` compact without changing lexing or highlight captures.
+  5. *External scanner unchanged*: `src/scanner.c` is untouched; no exercised
+     expression case required scanner changes.
+- **Fixtures and tests.** `fixtures/expressions-en.fab` (compiler-accepted)
+  and `fixtures/live-edit-expressions.fab` (torn mid-keystroke states) cover
+  arithmetic/comparison grouping, precedence, and recovery; `scripta/test_lowering.py`
+  asserts mechanical ladder derivation, operator/tail/tier-swap mutations, and
+  end-to-end parsed AST shapes for grouping, precedence, and associativity. Nine
+  previously allowlisted entries in `scripta/parse_structure_allowlist.json`
+  were retired by this slice.
 
 ---
 

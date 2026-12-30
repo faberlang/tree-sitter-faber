@@ -1,5 +1,148 @@
 [
   {
+    "type": "additive_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "alternate_exit_clause",
     "named": true,
     "fields": {},
@@ -264,6 +407,10 @@
           "named": true
         },
         {
+          "type": "await_rhs",
+          "named": true
+        },
+        {
           "type": "backtick_string",
           "named": true
         },
@@ -276,11 +423,11 @@
           "named": true
         },
         {
-          "type": "faber_newline",
+          "type": "expression",
           "named": true
         },
         {
-          "type": "finge_expr",
+          "type": "faber_newline",
           "named": true
         },
         {
@@ -293,10 +440,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "json_literal",
           "named": true
         },
         {
@@ -338,9 +481,438 @@
         {
           "type": "string",
           "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "assignment",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "await_rhs",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inline_default",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        },
+        {
+          "type": "via_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "aut_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "await_rhs",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
           "named": true
         }
       ]
@@ -390,6 +962,435 @@
     }
   },
   {
+    "type": "bitwise_and_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "bitwise_or_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "bitwise_xor_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "block_stmt",
     "named": true,
     "fields": {},
@@ -397,6 +1398,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "annotation",
+          "named": true
+        },
         {
           "type": "ascii_string",
           "named": true
@@ -481,11 +1486,6 @@
     }
   },
   {
-    "type": "boolean",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "braced_annotation",
     "named": true,
     "fields": {},
@@ -542,15 +1542,27 @@
     "fields": {}
   },
   {
-    "type": "const_init",
+    "type": "comparison",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
           "named": true
         },
         {
@@ -558,15 +1570,43 @@
           "named": true
         },
         {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
         {
-          "type": "builtin_type",
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
           "named": true
         },
         {
           "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
           "named": true
         },
         {
@@ -578,19 +1618,7 @@
           "named": true
         },
         {
-          "type": "insere_expr",
-          "named": true
-        },
-        {
           "type": "json_literal",
-          "named": true
-        },
-        {
-          "type": "keyword_control",
-          "named": true
-        },
-        {
-          "type": "keyword_declaration",
           "named": true
         },
         {
@@ -598,11 +1626,11 @@
           "named": true
         },
         {
-          "type": "line_comment",
+          "type": "member_access",
           "named": true
         },
         {
-          "type": "member_access",
+          "type": "multiplicative_expr",
           "named": true
         },
         {
@@ -622,11 +1650,54 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "const_init",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "insere_expr",
           "named": true
         }
       ]
@@ -760,6 +1831,300 @@
     "fields": {}
   },
   {
+    "type": "equality",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "et_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "ex_field",
     "named": true,
     "fields": {},
@@ -783,19 +2148,43 @@
     }
   },
   {
-    "type": "field_init",
+    "type": "expression",
     "named": true,
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
         {
           "type": "ascii_string",
           "named": true
         },
         {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
           "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
           "named": true
         },
         {
@@ -807,11 +2196,27 @@
           "named": true
         },
         {
-          "type": "field_key",
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
           "named": true
         },
         {
           "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
           "named": true
         },
         {
@@ -847,6 +2252,10 @@
           "named": true
         },
         {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         },
@@ -863,11 +2272,94 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
           "type": "typed_constructor",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "field_init",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "field_key",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inline_default",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "via_clause",
           "named": true
         }
       ]
@@ -882,14 +2374,6 @@
       "required": true,
       "types": [
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "boolean",
           "named": true
         },
@@ -898,19 +2382,11 @@
           "named": true
         },
         {
-          "type": "finge_expr",
-          "named": true
-        },
-        {
-          "type": "guillemet_string",
+          "type": "expression",
           "named": true
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "json_literal",
           "named": true
         },
         {
@@ -926,35 +2402,11 @@
           "named": true
         },
         {
-          "type": "line_comment",
-          "named": true
-        },
-        {
-          "type": "member_access",
-          "named": true
-        },
-        {
-          "type": "number",
-          "named": true
-        },
-        {
-          "type": "octeti_string",
-          "named": true
-        },
-        {
-          "type": "operator",
-          "named": true
-        },
-        {
           "type": "punctuation",
           "named": true
         },
         {
           "type": "string",
-          "named": true
-        },
-        {
-          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -1078,6 +2530,149 @@
     }
   },
   {
+    "type": "format_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "func_modifier",
     "named": true,
     "fields": {},
@@ -1133,14 +2728,6 @@
           "named": true
         },
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "block_stmt",
           "named": true
         },
@@ -1169,10 +2756,6 @@
           "named": true
         },
         {
-          "type": "guillemet_string",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
@@ -1189,26 +2772,6 @@
           "named": true
         },
         {
-          "type": "line_comment",
-          "named": true
-        },
-        {
-          "type": "member_access",
-          "named": true
-        },
-        {
-          "type": "number",
-          "named": true
-        },
-        {
-          "type": "octeti_string",
-          "named": true
-        },
-        {
-          "type": "operator",
-          "named": true
-        },
-        {
           "type": "parameter",
           "named": true
         },
@@ -1218,10 +2781,6 @@
         },
         {
           "type": "return_clause",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         }
       ]
@@ -1240,14 +2799,6 @@
           "named": true
         },
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "block_stmt",
           "named": true
         },
@@ -1276,10 +2827,6 @@
           "named": true
         },
         {
-          "type": "guillemet_string",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
@@ -1296,26 +2843,6 @@
           "named": true
         },
         {
-          "type": "line_comment",
-          "named": true
-        },
-        {
-          "type": "member_access",
-          "named": true
-        },
-        {
-          "type": "number",
-          "named": true
-        },
-        {
-          "type": "octeti_string",
-          "named": true
-        },
-        {
-          "type": "operator",
-          "named": true
-        },
-        {
           "type": "parameter",
           "named": true
         },
@@ -1325,10 +2852,6 @@
         },
         {
           "type": "return_clause",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         }
       ]
@@ -1774,6 +3297,145 @@
     }
   },
   {
+    "type": "grouped_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "import_field",
     "named": true,
     "fields": {},
@@ -2003,14 +3665,6 @@
           "named": true
         },
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "block_stmt",
           "named": true
         },
@@ -2023,11 +3677,98 @@
           "named": true
         },
         {
+          "type": "expression",
+          "named": true
+        },
+        {
           "type": "faber_newline",
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "inline_default",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
           "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
           "named": true
         },
         {
@@ -2043,23 +3784,15 @@
           "named": true
         },
         {
-          "type": "keyword_control",
-          "named": true
-        },
-        {
-          "type": "keyword_declaration",
-          "named": true
-        },
-        {
           "type": "keyword_other",
           "named": true
         },
         {
-          "type": "line_comment",
+          "type": "member_access",
           "named": true
         },
         {
-          "type": "member_access",
+          "type": "multiplicative_expr",
           "named": true
         },
         {
@@ -2079,11 +3812,35 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
           "named": true
         }
       ]
@@ -2223,14 +3980,6 @@
           "named": true
         },
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "block_stmt",
           "named": true
         },
@@ -2255,10 +4004,6 @@
           "named": true
         },
         {
-          "type": "guillemet_string",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
@@ -2279,26 +4024,6 @@
           "named": true
         },
         {
-          "type": "line_comment",
-          "named": true
-        },
-        {
-          "type": "member_access",
-          "named": true
-        },
-        {
-          "type": "number",
-          "named": true
-        },
-        {
-          "type": "octeti_string",
-          "named": true
-        },
-        {
-          "type": "operator",
-          "named": true
-        },
-        {
           "type": "parameter",
           "named": true
         },
@@ -2308,10 +4033,6 @@
         },
         {
           "type": "return_clause",
-          "named": true
-        },
-        {
-          "type": "string",
           "named": true
         }
       ]
@@ -2379,6 +4100,149 @@
         },
         {
           "type": "operator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "multiplicative_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
           "named": true
         }
       ]
@@ -2656,6 +4520,10 @@
           "named": true
         },
         {
+          "type": "await_rhs",
+          "named": true
+        },
+        {
           "type": "backtick_string",
           "named": true
         },
@@ -2668,11 +4536,11 @@
           "named": true
         },
         {
-          "type": "faber_newline",
+          "type": "expression",
           "named": true
         },
         {
-          "type": "finge_expr",
+          "type": "faber_newline",
           "named": true
         },
         {
@@ -2685,10 +4553,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "json_literal",
           "named": true
         },
         {
@@ -2729,10 +4593,6 @@
         },
         {
           "type": "string",
-          "named": true
-        },
-        {
-          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -2791,14 +4651,6 @@
       "required": true,
       "types": [
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
-          "named": true
-        },
-        {
           "type": "boolean",
           "named": true
         },
@@ -2807,19 +4659,11 @@
           "named": true
         },
         {
-          "type": "finge_expr",
-          "named": true
-        },
-        {
-          "type": "guillemet_string",
+          "type": "expression",
           "named": true
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "json_literal",
           "named": true
         },
         {
@@ -2835,39 +4679,7 @@
           "named": true
         },
         {
-          "type": "line_comment",
-          "named": true
-        },
-        {
-          "type": "member_access",
-          "named": true
-        },
-        {
           "type": "name_slot",
-          "named": true
-        },
-        {
-          "type": "number",
-          "named": true
-        },
-        {
-          "type": "octeti_string",
-          "named": true
-        },
-        {
-          "type": "operator",
-          "named": true
-        },
-        {
-          "type": "punctuation",
-          "named": true
-        },
-        {
-          "type": "string",
-          "named": true
-        },
-        {
-          "type": "typed_constructor",
           "named": true
         }
       ]
@@ -3018,12 +4830,7 @@
     "fields": {}
   },
   {
-    "type": "rbrace",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "ref_decl",
+    "type": "range_expr",
     "named": true,
     "fields": {},
     "children": {
@@ -3031,7 +4838,19 @@
       "required": true,
       "types": [
         {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
           "named": true
         },
         {
@@ -3039,15 +4858,43 @@
           "named": true
         },
         {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
         {
-          "type": "builtin_type",
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
           "named": true
         },
         {
           "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
           "named": true
         },
         {
@@ -3063,23 +4910,15 @@
           "named": true
         },
         {
-          "type": "keyword_control",
-          "named": true
-        },
-        {
-          "type": "keyword_declaration",
-          "named": true
-        },
-        {
           "type": "keyword_other",
           "named": true
         },
         {
-          "type": "line_comment",
+          "type": "member_access",
           "named": true
         },
         {
-          "type": "member_access",
+          "type": "multiplicative_expr",
           "named": true
         },
         {
@@ -3099,11 +4938,83 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "rbrace",
+    "named": true,
+    "fields": {}
+  },
+  {
+    "type": "ref_decl",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "operator",
           "named": true
         }
       ]
@@ -3143,6 +5054,149 @@
         },
         {
           "type": "operator",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "rounding_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
           "named": true
         }
       ]
@@ -3240,7 +5294,7 @@
     }
   },
   {
-    "type": "sit_decl",
+    "type": "shift_expr",
     "named": true,
     "fields": {},
     "children": {
@@ -3248,7 +5302,19 @@
       "required": true,
       "types": [
         {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
           "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
           "named": true
         },
         {
@@ -3256,15 +5322,43 @@
           "named": true
         },
         {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
           "type": "boolean",
           "named": true
         },
         {
-          "type": "builtin_type",
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
           "named": true
         },
         {
           "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
           "named": true
         },
         {
@@ -3280,19 +5374,7 @@
           "named": true
         },
         {
-          "type": "keyword_control",
-          "named": true
-        },
-        {
-          "type": "keyword_declaration",
-          "named": true
-        },
-        {
           "type": "keyword_other",
-          "named": true
-        },
-        {
-          "type": "line_comment",
           "named": true
         },
         {
@@ -3300,7 +5382,7 @@
           "named": true
         },
         {
-          "type": "name_slot",
+          "type": "multiplicative_expr",
           "named": true
         },
         {
@@ -3320,11 +5402,94 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "sit_decl",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "await_rhs",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "inline_default",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "name_slot",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "via_clause",
           "named": true
         }
       ]
@@ -3396,6 +5561,296 @@
     "type": "string",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "ternary",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "transfer",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "type_param_list",
@@ -3508,6 +5963,153 @@
     }
   },
   {
+    "type": "unary_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
+          "named": true
+        },
+        {
+          "type": "math_word",
+          "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "octeti_string",
+          "named": true
+        },
+        {
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "punctuation",
+          "named": true
+        },
+        {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
+          "type": "string",
+          "named": true
+        },
+        {
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "ut_field",
     "named": true,
     "fields": {},
@@ -3555,11 +6157,7 @@
       "required": true,
       "types": [
         {
-          "type": "ascii_string",
-          "named": true
-        },
-        {
-          "type": "backtick_string",
+          "type": "await_rhs",
           "named": true
         },
         {
@@ -3571,11 +6169,7 @@
           "named": true
         },
         {
-          "type": "finge_expr",
-          "named": true
-        },
-        {
-          "type": "guillemet_string",
+          "type": "expression",
           "named": true
         },
         {
@@ -3583,7 +6177,7 @@
           "named": true
         },
         {
-          "type": "json_literal",
+          "type": "inline_default",
           "named": true
         },
         {
@@ -3599,11 +6193,106 @@
           "named": true
         },
         {
-          "type": "line_comment",
+          "type": "operator",
+          "named": true
+        },
+        {
+          "type": "via_clause",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "vel_expr",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "additive_expr",
+          "named": true
+        },
+        {
+          "type": "ascii_string",
+          "named": true
+        },
+        {
+          "type": "assignment",
+          "named": true
+        },
+        {
+          "type": "aut_expr",
+          "named": true
+        },
+        {
+          "type": "backtick_string",
+          "named": true
+        },
+        {
+          "type": "bitwise_and_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_or_expr",
+          "named": true
+        },
+        {
+          "type": "bitwise_xor_expr",
+          "named": true
+        },
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "comparison",
+          "named": true
+        },
+        {
+          "type": "equality",
+          "named": true
+        },
+        {
+          "type": "et_expr",
+          "named": true
+        },
+        {
+          "type": "finge_expr",
+          "named": true
+        },
+        {
+          "type": "format_expr",
+          "named": true
+        },
+        {
+          "type": "grouped_expr",
+          "named": true
+        },
+        {
+          "type": "guillemet_string",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "json_literal",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
           "named": true
         },
         {
           "type": "member_access",
+          "named": true
+        },
+        {
+          "type": "multiplicative_expr",
           "named": true
         },
         {
@@ -3623,11 +6312,70 @@
           "named": true
         },
         {
+          "type": "range_expr",
+          "named": true
+        },
+        {
+          "type": "rounding_expr",
+          "named": true
+        },
+        {
+          "type": "shift_expr",
+          "named": true
+        },
+        {
           "type": "string",
           "named": true
         },
         {
-          "type": "typed_constructor",
+          "type": "ternary",
+          "named": true
+        },
+        {
+          "type": "transfer",
+          "named": true
+        },
+        {
+          "type": "unary_expr",
+          "named": true
+        },
+        {
+          "type": "vel_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "via_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "boolean",
+          "named": true
+        },
+        {
+          "type": "builtin_type",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "keyword_control",
+          "named": true
+        },
+        {
+          "type": "keyword_declaration",
+          "named": true
+        },
+        {
+          "type": "keyword_other",
           "named": true
         }
       ]
@@ -3740,35 +6488,11 @@
     "named": false
   },
   {
-    "type": "ab",
-    "named": false
-  },
-  {
-    "type": "ad",
-    "named": false
-  },
-  {
-    "type": "adfirma",
-    "named": false
-  },
-  {
     "type": "all",
     "named": false
   },
   {
     "type": "and",
-    "named": false
-  },
-  {
-    "type": "ante",
-    "named": false
-  },
-  {
-    "type": "any",
-    "named": false
-  },
-  {
-    "type": "apud",
     "named": false
   },
   {
@@ -3784,31 +6508,11 @@
     "named": false
   },
   {
-    "type": "ascii",
-    "named": false
-  },
-  {
     "type": "ascii_string",
     "named": true
   },
   {
-    "type": "assert",
-    "named": false
-  },
-  {
     "type": "async",
-    "named": false
-  },
-  {
-    "type": "async_setup",
-    "named": false
-  },
-  {
-    "type": "async_teardown",
-    "named": false
-  },
-  {
-    "type": "at",
     "named": false
   },
   {
@@ -3828,135 +6532,19 @@
     "named": false
   },
   {
-    "type": "b128",
-    "named": false
-  },
-  {
-    "type": "b16",
-    "named": false
-  },
-  {
-    "type": "b256",
-    "named": false
-  },
-  {
-    "type": "b32",
-    "named": false
-  },
-  {
-    "type": "b512",
-    "named": false
-  },
-  {
-    "type": "b64",
-    "named": false
-  },
-  {
-    "type": "b8",
-    "named": false
-  },
-  {
     "type": "backtick_string",
     "named": true
   },
   {
-    "type": "batch",
-    "named": false
-  },
-  {
-    "type": "bench",
-    "named": false
-  },
-  {
-    "type": "bf16",
-    "named": false
-  },
-  {
-    "type": "bits",
-    "named": false
-  },
-  {
-    "type": "bivalens",
-    "named": false
-  },
-  {
-    "type": "bool",
-    "named": false
-  },
-  {
-    "type": "break",
-    "named": false
-  },
-  {
-    "type": "brevis",
-    "named": false
-  },
-  {
-    "type": "call",
-    "named": false
-  },
-  {
-    "type": "cape",
-    "named": false
-  },
-  {
-    "type": "capta",
-    "named": false
-  },
-  {
-    "type": "captura",
-    "named": false
-  },
-  {
-    "type": "capture",
-    "named": false
-  },
-  {
-    "type": "case",
-    "named": false
-  },
-  {
-    "type": "casu",
-    "named": false
-  },
-  {
-    "type": "catch",
-    "named": false
-  },
-  {
-    "type": "cede",
-    "named": false
+    "type": "boolean",
+    "named": true
   },
   {
     "type": "ceteri",
     "named": false
   },
   {
-    "type": "ceterum",
-    "named": false
-  },
-  {
-    "type": "cf32",
-    "named": false
-  },
-  {
-    "type": "cf64",
-    "named": false
-  },
-  {
-    "type": "channel",
-    "named": false
-  },
-  {
-    "type": "char",
-    "named": false
-  },
-  {
     "type": "class",
-    "named": false
-  },
-  {
-    "type": "clausura",
     "named": false
   },
   {
@@ -3968,39 +6556,7 @@
     "named": false
   },
   {
-    "type": "column",
-    "named": false
-  },
-  {
-    "type": "columna",
-    "named": false
-  },
-  {
-    "type": "command",
-    "named": false
-  },
-  {
-    "type": "commands",
-    "named": false
-  },
-  {
-    "type": "complex",
-    "named": false
-  },
-  {
-    "type": "complexus",
-    "named": false
-  },
-  {
-    "type": "comptime",
-    "named": false
-  },
-  {
     "type": "const",
-    "named": false
-  },
-  {
-    "type": "continue",
     "named": false
   },
   {
@@ -4012,10 +6568,6 @@
     "named": false
   },
   {
-    "type": "copia",
-    "named": false
-  },
-  {
     "type": "copy",
     "named": false
   },
@@ -4024,83 +6576,11 @@
     "named": false
   },
   {
-    "type": "cursor_t",
-    "named": false
-  },
-  {
-    "type": "custodi",
-    "named": false
-  },
-  {
-    "type": "d64",
-    "named": false
-  },
-  {
     "type": "de",
     "named": false
   },
   {
-    "type": "debug",
-    "named": false
-  },
-  {
-    "type": "decimal",
-    "named": false
-  },
-  {
-    "type": "decimalis",
-    "named": false
-  },
-  {
-    "type": "default",
-    "named": false
-  },
-  {
-    "type": "describe",
-    "named": false
-  },
-  {
-    "type": "descriptio",
-    "named": false
-  },
-  {
-    "type": "description",
-    "named": false
-  },
-  {
-    "type": "device",
-    "named": false
-  },
-  {
-    "type": "discerne",
-    "named": false
-  },
-  {
-    "type": "discretio",
-    "named": false
-  },
-  {
-    "type": "do",
-    "named": false
-  },
-  {
-    "type": "dum",
-    "named": false
-  },
-  {
     "type": "ego",
-    "named": false
-  },
-  {
-    "type": "elif",
-    "named": false
-  },
-  {
-    "type": "elige",
-    "named": false
-  },
-  {
-    "type": "eligible",
     "named": false
   },
   {
@@ -4112,19 +6592,11 @@
     "named": false
   },
   {
-    "type": "enum",
-    "named": false
-  },
-  {
     "type": "ergo",
     "named": false
   },
   {
     "type": "errata",
-    "named": false
-  },
-  {
-    "type": "erratur",
     "named": false
   },
   {
@@ -4140,14 +6612,6 @@
     "named": false
   },
   {
-    "type": "exactus",
-    "named": false
-  },
-  {
-    "type": "exclusive",
-    "named": false
-  },
-  {
     "type": "exemplum",
     "named": false
   },
@@ -4160,23 +6624,7 @@
     "named": false
   },
   {
-    "type": "expect_failure",
-    "named": false
-  },
-  {
     "type": "exspecta",
-    "named": false
-  },
-  {
-    "type": "f16",
-    "named": false
-  },
-  {
-    "type": "f32",
-    "named": false
-  },
-  {
-    "type": "f64",
     "named": false
   },
   {
@@ -4186,18 +6634,6 @@
   {
     "type": "faber_newline",
     "named": true
-  },
-  {
-    "type": "fac",
-    "named": false
-  },
-  {
-    "type": "false",
-    "named": false
-  },
-  {
-    "type": "falsum",
-    "named": false
   },
   {
     "type": "fiet",
@@ -4216,35 +6652,7 @@
     "named": false
   },
   {
-    "type": "flaky",
-    "named": false
-  },
-  {
-    "type": "float",
-    "named": false
-  },
-  {
     "type": "fn",
-    "named": false
-  },
-  {
-    "type": "for",
-    "named": false
-  },
-  {
-    "type": "format",
-    "named": false
-  },
-  {
-    "type": "fractus",
-    "named": false
-  },
-  {
-    "type": "fragilis",
-    "named": false
-  },
-  {
-    "type": "fragment",
     "named": false
   },
   {
@@ -4264,14 +6672,6 @@
     "named": false
   },
   {
-    "type": "future",
-    "named": false
-  },
-  {
-    "type": "futurum",
-    "named": false
-  },
-  {
     "type": "generator",
     "named": false
   },
@@ -4284,60 +6684,12 @@
     "named": false
   },
   {
-    "type": "global",
-    "named": false
-  },
-  {
-    "type": "gregatim",
-    "named": false
-  },
-  {
-    "type": "guard",
-    "named": false
-  },
-  {
     "type": "guillemet_string",
     "named": true
   },
   {
     "type": "hash",
     "named": true
-  },
-  {
-    "type": "heap",
-    "named": false
-  },
-  {
-    "type": "i128",
-    "named": false
-  },
-  {
-    "type": "i16",
-    "named": false
-  },
-  {
-    "type": "i256",
-    "named": false
-  },
-  {
-    "type": "i32",
-    "named": false
-  },
-  {
-    "type": "i512",
-    "named": false
-  },
-  {
-    "type": "i64",
-    "named": false
-  },
-  {
-    "type": "i8",
-    "named": false
-  },
-  {
-    "type": "iace",
-    "named": false
   },
   {
     "type": "iacit",
@@ -4348,23 +6700,7 @@
     "named": true
   },
   {
-    "type": "idonea",
-    "named": false
-  },
-  {
-    "type": "if",
-    "named": false
-  },
-  {
-    "type": "ignotum",
-    "named": false
-  },
-  {
     "type": "immutata",
-    "named": false
-  },
-  {
-    "type": "imperia",
     "named": false
   },
   {
@@ -4373,10 +6709,6 @@
   },
   {
     "type": "implements",
-    "named": false
-  },
-  {
-    "type": "implendum",
     "named": false
   },
   {
@@ -4392,15 +6724,7 @@
     "named": false
   },
   {
-    "type": "in",
-    "named": false
-  },
-  {
     "type": "incipit",
-    "named": false
-  },
-  {
-    "type": "inclusive",
     "named": false
   },
   {
@@ -4408,51 +6732,7 @@
     "named": false
   },
   {
-    "type": "insignatus",
-    "named": false
-  },
-  {
-    "type": "instans",
-    "named": false
-  },
-  {
-    "type": "instant",
-    "named": false
-  },
-  {
-    "type": "int",
-    "named": false
-  },
-  {
-    "type": "interface",
-    "named": false
-  },
-  {
-    "type": "interna",
-    "named": false
-  },
-  {
-    "type": "internal",
-    "named": false
-  },
-  {
-    "type": "intervallum",
-    "named": false
-  },
-  {
     "type": "intutus",
-    "named": false
-  },
-  {
-    "type": "itera",
-    "named": false
-  },
-  {
-    "type": "iterator",
-    "named": false
-  },
-  {
-    "type": "iuncta",
     "named": false
   },
   {
@@ -4460,59 +6740,7 @@
     "named": false
   },
   {
-    "type": "lambda",
-    "named": false
-  },
-  {
-    "type": "lane",
-    "named": false
-  },
-  {
     "type": "laxus",
-    "named": false
-  },
-  {
-    "type": "lb128",
-    "named": false
-  },
-  {
-    "type": "lb16",
-    "named": false
-  },
-  {
-    "type": "lb256",
-    "named": false
-  },
-  {
-    "type": "lb32",
-    "named": false
-  },
-  {
-    "type": "lb512",
-    "named": false
-  },
-  {
-    "type": "lb64",
-    "named": false
-  },
-  {
-    "type": "lb8",
-    "named": false
-  },
-  {
-    "type": "lbf16",
-    "named": false
-  },
-  {
-    "type": "ld64",
-    "named": false
-  },
-  {
-    "type": "ledger",
-    "named": false
-  },
-  {
-    "type": "lege",
     "named": false
   },
   {
@@ -4520,108 +6748,8 @@
     "named": false
   },
   {
-    "type": "lf16",
-    "named": false
-  },
-  {
-    "type": "lf32",
-    "named": false
-  },
-  {
-    "type": "lf64",
-    "named": false
-  },
-  {
-    "type": "li128",
-    "named": false
-  },
-  {
-    "type": "li16",
-    "named": false
-  },
-  {
-    "type": "li256",
-    "named": false
-  },
-  {
-    "type": "li32",
-    "named": false
-  },
-  {
-    "type": "li512",
-    "named": false
-  },
-  {
-    "type": "li64",
-    "named": false
-  },
-  {
-    "type": "li8",
-    "named": false
-  },
-  {
-    "type": "line",
-    "named": false
-  },
-  {
     "type": "line_comment",
     "named": true
-  },
-  {
-    "type": "lineam",
-    "named": false
-  },
-  {
-    "type": "list",
-    "named": false
-  },
-  {
-    "type": "lista",
-    "named": false
-  },
-  {
-    "type": "littera",
-    "named": false
-  },
-  {
-    "type": "long",
-    "named": false
-  },
-  {
-    "type": "longum",
-    "named": false
-  },
-  {
-    "type": "lu128",
-    "named": false
-  },
-  {
-    "type": "lu16",
-    "named": false
-  },
-  {
-    "type": "lu256",
-    "named": false
-  },
-  {
-    "type": "lu32",
-    "named": false
-  },
-  {
-    "type": "lu512",
-    "named": false
-  },
-  {
-    "type": "lu64",
-    "named": false
-  },
-  {
-    "type": "lu8",
-    "named": false
-  },
-  {
-    "type": "machina",
-    "named": false
   },
   {
     "type": "magnitudo",
@@ -4632,108 +6760,8 @@
     "named": false
   },
   {
-    "type": "map",
-    "named": false
-  },
-  {
-    "type": "match",
-    "named": false
-  },
-  {
-    "type": "matrix",
-    "named": false
-  },
-  {
-    "type": "mbf16",
-    "named": false
-  },
-  {
-    "type": "md64",
-    "named": false
-  },
-  {
-    "type": "metior",
-    "named": false
-  },
-  {
-    "type": "mf16",
-    "named": false
-  },
-  {
-    "type": "mf32",
-    "named": false
-  },
-  {
-    "type": "mf64",
-    "named": false
-  },
-  {
-    "type": "mi128",
-    "named": false
-  },
-  {
-    "type": "mi16",
-    "named": false
-  },
-  {
-    "type": "mi256",
-    "named": false
-  },
-  {
-    "type": "mi32",
-    "named": false
-  },
-  {
-    "type": "mi512",
-    "named": false
-  },
-  {
-    "type": "mi64",
-    "named": false
-  },
-  {
-    "type": "mi8",
-    "named": false
-  },
-  {
-    "type": "modulus",
-    "named": false
-  },
-  {
-    "type": "mone",
-    "named": false
-  },
-  {
-    "type": "mori",
-    "named": false
-  },
-  {
-    "type": "mu128",
-    "named": false
-  },
-  {
-    "type": "mu16",
-    "named": false
-  },
-  {
-    "type": "mu256",
-    "named": false
-  },
-  {
-    "type": "mu32",
-    "named": false
-  },
-  {
-    "type": "mu512",
-    "named": false
-  },
-  {
-    "type": "mu64",
-    "named": false
-  },
-  {
-    "type": "mu8",
-    "named": false
+    "type": "math_word",
+    "named": true
   },
   {
     "type": "mut",
@@ -4741,10 +6769,6 @@
   },
   {
     "type": "name",
-    "named": false
-  },
-  {
-    "type": "never",
     "named": false
   },
   {
@@ -4764,10 +6788,6 @@
     "named": false
   },
   {
-    "type": "nota",
-    "named": false
-  },
-  {
     "type": "nucleum",
     "named": false
   },
@@ -4784,43 +6804,11 @@
     "named": true
   },
   {
-    "type": "numerus",
-    "named": false
-  },
-  {
-    "type": "numquam",
-    "named": false
-  },
-  {
-    "type": "object",
-    "named": false
-  },
-  {
-    "type": "objectum",
-    "named": false
-  },
-  {
     "type": "octeti_string",
     "named": true
   },
   {
-    "type": "omitte",
-    "named": false
-  },
-  {
     "type": "omnia",
-    "named": false
-  },
-  {
-    "type": "only",
-    "named": false
-  },
-  {
-    "type": "only_in",
-    "named": false
-  },
-  {
-    "type": "operand",
     "named": false
   },
   {
@@ -4829,10 +6817,6 @@
   },
   {
     "type": "optio",
-    "named": false
-  },
-  {
-    "type": "option",
     "named": false
   },
   {
@@ -4852,35 +6836,7 @@
     "named": false
   },
   {
-    "type": "ordo",
-    "named": false
-  },
-  {
     "type": "own",
-    "named": false
-  },
-  {
-    "type": "page",
-    "named": false
-  },
-  {
-    "type": "pages",
-    "named": false
-  },
-  {
-    "type": "pagina",
-    "named": false
-  },
-  {
-    "type": "paginae",
-    "named": false
-  },
-  {
-    "type": "panic",
-    "named": false
-  },
-  {
-    "type": "pass",
     "named": false
   },
   {
@@ -4892,55 +6848,11 @@
     "named": false
   },
   {
-    "type": "perge",
-    "named": false
-  },
-  {
-    "type": "postpara",
-    "named": false
-  },
-  {
-    "type": "postparabit",
-    "named": false
-  },
-  {
-    "type": "praefixum",
-    "named": false
-  },
-  {
-    "type": "praepara",
-    "named": false
-  },
-  {
-    "type": "praeparabit",
-    "named": false
-  },
-  {
-    "type": "print",
-    "named": false
-  },
-  {
     "type": "privata",
     "named": false
   },
   {
     "type": "private",
-    "named": false
-  },
-  {
-    "type": "proba",
-    "named": false
-  },
-  {
-    "type": "probandum",
-    "named": false
-  },
-  {
-    "type": "promise",
-    "named": false
-  },
-  {
-    "type": "promissum",
     "named": false
   },
   {
@@ -4968,27 +6880,7 @@
     "named": false
   },
   {
-    "type": "queue",
-    "named": false
-  },
-  {
-    "type": "quidlibet",
-    "named": false
-  },
-  {
     "type": "radix",
-    "named": false
-  },
-  {
-    "type": "range",
-    "named": false
-  },
-  {
-    "type": "ratio",
-    "named": false
-  },
-  {
-    "type": "read",
     "named": false
   },
   {
@@ -4996,87 +6888,11 @@
     "named": false
   },
   {
-    "type": "record",
-    "named": false
-  },
-  {
-    "type": "redde",
-    "named": false
-  },
-  {
     "type": "ref",
     "named": false
   },
   {
-    "type": "regex",
-    "named": false
-  },
-  {
-    "type": "reice",
-    "named": false
-  },
-  {
-    "type": "reject",
-    "named": false
-  },
-  {
-    "type": "rename",
-    "named": false
-  },
-  {
-    "type": "repeat",
-    "named": false
-  },
-  {
-    "type": "repete",
-    "named": false
-  },
-  {
-    "type": "require",
-    "named": false
-  },
-  {
-    "type": "requirit",
-    "named": false
-  },
-  {
     "type": "rest",
-    "named": false
-  },
-  {
-    "type": "return",
-    "named": false
-  },
-  {
-    "type": "rumpe",
-    "named": false
-  },
-  {
-    "type": "saturating",
-    "named": false
-  },
-  {
-    "type": "saturatus",
-    "named": false
-  },
-  {
-    "type": "sbf16",
-    "named": false
-  },
-  {
-    "type": "schema",
-    "named": false
-  },
-  {
-    "type": "scribe",
-    "named": false
-  },
-  {
-    "type": "scriptum",
-    "named": false
-  },
-  {
-    "type": "sd64",
     "named": false
   },
   {
@@ -5088,82 +6904,6 @@
     "named": false
   },
   {
-    "type": "series",
-    "named": false
-  },
-  {
-    "type": "sermo",
-    "named": false
-  },
-  {
-    "type": "set",
-    "named": false
-  },
-  {
-    "type": "setup",
-    "named": false
-  },
-  {
-    "type": "sf16",
-    "named": false
-  },
-  {
-    "type": "sf32",
-    "named": false
-  },
-  {
-    "type": "sf64",
-    "named": false
-  },
-  {
-    "type": "short",
-    "named": false
-  },
-  {
-    "type": "si",
-    "named": false
-  },
-  {
-    "type": "si128",
-    "named": false
-  },
-  {
-    "type": "si16",
-    "named": false
-  },
-  {
-    "type": "si256",
-    "named": false
-  },
-  {
-    "type": "si32",
-    "named": false
-  },
-  {
-    "type": "si512",
-    "named": false
-  },
-  {
-    "type": "si64",
-    "named": false
-  },
-  {
-    "type": "si8",
-    "named": false
-  },
-  {
-    "type": "signatus",
-    "named": false
-  },
-  {
-    "type": "signed",
-    "named": false
-  },
-  {
-    "type": "sin",
-    "named": false
-  },
-  {
     "type": "sit",
     "named": false
   },
@@ -5172,39 +6912,7 @@
     "named": false
   },
   {
-    "type": "skip",
-    "named": false
-  },
-  {
-    "type": "solum",
-    "named": false
-  },
-  {
-    "type": "solum_in",
-    "named": false
-  },
-  {
-    "type": "sparge",
-    "named": false
-  },
-  {
-    "type": "sparsa",
-    "named": false
-  },
-  {
-    "type": "sparse",
-    "named": false
-  },
-  {
     "type": "sponte",
-    "named": false
-  },
-  {
-    "type": "spread",
-    "named": false
-  },
-  {
-    "type": "stack",
     "named": false
   },
   {
@@ -5216,103 +6924,7 @@
     "named": false
   },
   {
-    "type": "string",
-    "named": false
-  },
-  {
-    "type": "su128",
-    "named": false
-  },
-  {
-    "type": "su16",
-    "named": false
-  },
-  {
-    "type": "su256",
-    "named": false
-  },
-  {
-    "type": "su32",
-    "named": false
-  },
-  {
-    "type": "su512",
-    "named": false
-  },
-  {
-    "type": "su64",
-    "named": false
-  },
-  {
-    "type": "su8",
-    "named": false
-  },
-  {
-    "type": "switch",
-    "named": false
-  },
-  {
-    "type": "tabula",
-    "named": false
-  },
-  {
-    "type": "tabulae",
-    "named": false
-  },
-  {
-    "type": "tacet",
-    "named": false
-  },
-  {
-    "type": "tag",
-    "named": false
-  },
-  {
-    "type": "tbf16",
-    "named": false
-  },
-  {
-    "type": "td64",
-    "named": false
-  },
-  {
-    "type": "teardown",
-    "named": false
-  },
-  {
-    "type": "temporis",
-    "named": false
-  },
-  {
-    "type": "tensor",
-    "named": false
-  },
-  {
-    "type": "test",
-    "named": false
-  },
-  {
-    "type": "textus",
-    "named": false
-  },
-  {
-    "type": "tf16",
-    "named": false
-  },
-  {
-    "type": "tf32",
-    "named": false
-  },
-  {
-    "type": "tf64",
-    "named": false
-  },
-  {
     "type": "then",
-    "named": false
-  },
-  {
-    "type": "throw",
     "named": false
   },
   {
@@ -5320,159 +6932,11 @@
     "named": false
   },
   {
-    "type": "ti128",
-    "named": false
-  },
-  {
-    "type": "ti16",
-    "named": false
-  },
-  {
-    "type": "ti256",
-    "named": false
-  },
-  {
-    "type": "ti32",
-    "named": false
-  },
-  {
-    "type": "ti512",
-    "named": false
-  },
-  {
-    "type": "ti64",
-    "named": false
-  },
-  {
-    "type": "ti8",
-    "named": false
-  },
-  {
-    "type": "timeout",
-    "named": false
-  },
-  {
-    "type": "todo",
-    "named": false
-  },
-  {
-    "type": "trap",
-    "named": false
-  },
-  {
-    "type": "trapping",
-    "named": false
-  },
-  {
-    "type": "true",
-    "named": false
-  },
-  {
-    "type": "tu128",
-    "named": false
-  },
-  {
-    "type": "tu16",
-    "named": false
-  },
-  {
-    "type": "tu256",
-    "named": false
-  },
-  {
-    "type": "tu32",
-    "named": false
-  },
-  {
-    "type": "tu512",
-    "named": false
-  },
-  {
-    "type": "tu64",
-    "named": false
-  },
-  {
-    "type": "tu8",
-    "named": false
-  },
-  {
-    "type": "tuple",
-    "named": false
-  },
-  {
-    "type": "type",
-    "named": false
-  },
-  {
-    "type": "typus",
-    "named": false
-  },
-  {
-    "type": "u128",
-    "named": false
-  },
-  {
-    "type": "u16",
-    "named": false
-  },
-  {
-    "type": "u256",
-    "named": false
-  },
-  {
-    "type": "u32",
-    "named": false
-  },
-  {
-    "type": "u512",
-    "named": false
-  },
-  {
-    "type": "u64",
-    "named": false
-  },
-  {
-    "type": "u8",
-    "named": false
-  },
-  {
     "type": "ubi",
     "named": false
   },
   {
-    "type": "ubique",
-    "named": false
-  },
-  {
-    "type": "union",
-    "named": false
-  },
-  {
-    "type": "unknown",
-    "named": false
-  },
-  {
-    "type": "unsigned",
-    "named": false
-  },
-  {
-    "type": "unstable",
-    "named": false
-  },
-  {
-    "type": "usque",
-    "named": false
-  },
-  {
     "type": "ut",
-    "named": false
-  },
-  {
-    "type": "vacuum",
-    "named": false
-  },
-  {
-    "type": "valor",
     "named": false
   },
   {
@@ -5484,35 +6948,7 @@
     "named": false
   },
   {
-    "type": "vbf16",
-    "named": false
-  },
-  {
-    "type": "vd64",
-    "named": false
-  },
-  {
-    "type": "vector",
-    "named": false
-  },
-  {
     "type": "vel",
-    "named": false
-  },
-  {
-    "type": "verba",
-    "named": false
-  },
-  {
-    "type": "verbum",
-    "named": false
-  },
-  {
-    "type": "versio",
-    "named": false
-  },
-  {
-    "type": "version",
     "named": false
   },
   {
@@ -5520,123 +6956,11 @@
     "named": false
   },
   {
-    "type": "vertex",
-    "named": false
-  },
-  {
-    "type": "verum",
-    "named": false
-  },
-  {
-    "type": "vf16",
-    "named": false
-  },
-  {
-    "type": "vf32",
-    "named": false
-  },
-  {
-    "type": "vf64",
-    "named": false
-  },
-  {
-    "type": "vi128",
-    "named": false
-  },
-  {
-    "type": "vi16",
-    "named": false
-  },
-  {
-    "type": "vi256",
-    "named": false
-  },
-  {
-    "type": "vi32",
-    "named": false
-  },
-  {
-    "type": "vi512",
-    "named": false
-  },
-  {
-    "type": "vi64",
-    "named": false
-  },
-  {
-    "type": "vi8",
-    "named": false
-  },
-  {
     "type": "via",
     "named": false
   },
   {
-    "type": "vide",
-    "named": false
-  },
-  {
-    "type": "void",
-    "named": false
-  },
-  {
-    "type": "vu128",
-    "named": false
-  },
-  {
-    "type": "vu16",
-    "named": false
-  },
-  {
-    "type": "vu256",
-    "named": false
-  },
-  {
-    "type": "vu32",
-    "named": false
-  },
-  {
-    "type": "vu512",
-    "named": false
-  },
-  {
-    "type": "vu64",
-    "named": false
-  },
-  {
-    "type": "vu8",
-    "named": false
-  },
-  {
-    "type": "warn",
-    "named": false
-  },
-  {
     "type": "when",
-    "named": false
-  },
-  {
-    "type": "while",
-    "named": false
-  },
-  {
-    "type": "word",
-    "named": false
-  },
-  {
-    "type": "words",
-    "named": false
-  },
-  {
-    "type": "wrapping",
-    "named": false
-  },
-  {
-    "type": "write",
-    "named": false
-  },
-  {
-    "type": "yield",
     "named": false
   },
   {

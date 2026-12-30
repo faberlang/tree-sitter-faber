@@ -492,6 +492,7 @@ def run_tree_sitter_leaves(
         "annotation_argument",
         "annotation_name",
         "member_access",
+        "grouped_expr",
     }
     # The lowered declaration rules (scripta/generate_grammar.py) are
     # structural wrappers around the same token leaves; descend into them so
@@ -1044,6 +1045,35 @@ LOCALE_FIXTURE_EXPECTATIONS = {
         "return": "keyword_control",
         "true": "boolean",
     },
+    # Expression grouping and precedence (#11 slice): arithmetic, comparison,
+    # equality, logical, bitwise, shift, unary, rounding, and ternary forms.
+    "expressions-en.fab": {
+        "const": "keyword_declaration",
+        "fn": "keyword_declaration",
+        "let": "keyword_declaration",
+        "return": "keyword_control",
+        "when": "keyword_control",
+        "then": "keyword_control",
+        "else": "keyword_control",
+        "and": "keyword_other",
+        "or": "keyword_other",
+        "via": "keyword_other",
+        "true": "boolean",
+        "false": "boolean",
+        "int": "builtin_type",
+        "bool": "builtin_type",
+    },
+    # Torn expression states (#11 live-edit companion): dangling operators,
+    # unclosed groups, incomplete ternaries, and unclosed rounding delimiters.
+    "live-edit-expressions.fab": {
+        "let": "keyword_declaration",
+        "when": "keyword_control",
+        "then": "keyword_control",
+        "and": "keyword_other",
+        "true": "boolean",
+        "int": "builtin_type",
+        "bool": "builtin_type",
+    },
 }
 
 # (fixture, member word): the word after `.` must stay a plain identifier even
@@ -1063,6 +1093,8 @@ LOCALE_MEMBER_EXPECTATIONS = {
     "live-edit-records.fab": (),
     "annotations-own-line-en.fab": ("x",),
     "live-edit-annotations.fab": (),
+    "expressions-en.fab": (),
+    "live-edit-expressions.fab": (),
 }
 
 # (fixture, capture, text): each highlight query file must produce this
@@ -1202,6 +1234,60 @@ FIXTURE_CAPTURE_EXPECTATIONS = {
         ("boolean", "true"),
         ("attribute", "public"),
         ("operator", "@"),
+    ],
+    # #11 expression grouping and precedence: operators, grouping brackets,
+    # ternary/logical keywords, and literals keep their captures.
+    "expressions-en.fab": [
+        ("keyword", "const"),
+        ("keyword", "fn"),
+        ("keyword", "let"),
+        ("keyword", "return"),
+        ("keyword", "when"),
+        ("keyword", "then"),
+        ("keyword", "else"),
+        ("keyword", "and"),
+        ("keyword", "or"),
+        ("keyword", "via"),
+        ("type.builtin", "int"),
+        ("type.builtin", "bool"),
+        ("boolean", "true"),
+        ("boolean", "false"),
+        ("operator", "+"),
+        ("operator", "*"),
+        ("operator", "÷"),
+        ("operator", "≺"),
+        ("operator", "≡"),
+        ("operator", "≢"),
+        ("operator", "∨"),
+        ("operator", "⊻"),
+        ("operator", "∧"),
+        ("operator", "⇐"),
+        ("operator", "¬"),
+        ("operator", "✓"),
+        ("operator", "✗"),
+        ("operator", "⌊"),
+        ("operator", "⌋"),
+        ("operator", "⌈"),
+        ("operator", "⌉"),
+        ("operator", "↤"),
+        ("operator", "⊥"),
+        ("punctuation.bracket", "("),
+        ("punctuation.bracket", ")"),
+    ],
+    "live-edit-expressions.fab": [
+        ("keyword", "let"),
+        ("keyword", "when"),
+        ("keyword", "then"),
+        ("keyword", "and"),
+        ("type.builtin", "int"),
+        ("type.builtin", "bool"),
+        ("boolean", "true"),
+        ("operator", "+"),
+        ("operator", "*"),
+        ("operator", "✓"),
+        ("operator", "⌊"),
+        ("operator", "‥"),
+        ("punctuation.bracket", "("),
     ],
 }
 

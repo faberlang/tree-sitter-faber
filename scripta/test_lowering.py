@@ -170,15 +170,18 @@ class RefResolutionTests(unittest.TestCase):
 
     def test_pending_row_uses_declared_stand_in(self) -> None:
         ctx = base_context()
-        self.assertEqual(ctx.ref_expr("expression", "x"), "$._expr_construction")
+        self.assertEqual(ctx.ref_expr("cast_expr", "x"), "$._expr_construction")
         self.assertEqual(ctx.ref_expr("type_annotation", "x"), "$._word")
         self.assertEqual(ctx.ref_expr("statement_body", "x"), "$._statement_body")
+        self.assertEqual(ctx.ref_expr("value_marker", "x"), "$._value_marker")
+        # Non-expression rules referencing `assignment` resolve to `$.expression`
+        # because upstream `expression : assignment`.
+        self.assertEqual(ctx.ref_expr("assignment", "sit_decl"), "$.expression")
 
     def test_record_slice_stand_ins(self) -> None:
         """The #10 construction rows' pending references resolve through the
-        declared mappings: the expression row to the construction stand-in
-        (flat soup plus the lowered construction primaries), the constructor
-        surface rows to the editor's own symbols."""
+        declared mappings: `cast_expr` to the primary/postfix stand-in, and the
+        constructor surface rows to the editor's own symbols."""
         ctx = base_context()
         self.assertEqual(ctx.ref_expr("type_annotation", "typed_constructor"), "$._word")
         self.assertEqual(ctx.ref_expr("hole_type", "typed_constructor"), "$._word")
@@ -190,13 +193,17 @@ class RefResolutionTests(unittest.TestCase):
         self.assertEqual(ctx.ref_expr("STRING", "field_key"), "$.string")
 
     def test_construction_stand_in_rule_lists_lowered_rows(self) -> None:
-        """The emitted _expr_construction stand-in exposes exactly the #10
-        construction primaries plus the flat soup, so record construction
-        materializes inside expression positions before #11 lowers the row."""
-        self.assertIn("$.typed_constructor", gg.STANDIN_RULES_TEXT)
+        """The stand-in rules keep the expression grouping/primary primitives
+        and the top-level recovery soup cleanly separated (no `_expr_soup`
+        inside `_expr_construction` or `_expr_primary`)."""
+        self.assertIn("grouped_expr: ($)", gg.STANDIN_RULES_TEXT)
         self.assertIn("$.json_literal", gg.STANDIN_RULES_TEXT)
-        self.assertIn("$.finge_expr", gg.STANDIN_RULES_TEXT)
-        self.assertIn("$._expr_soup", gg.STANDIN_RULES_TEXT)
+        self.assertIn("$._expr_primary", gg.STANDIN_RULES_TEXT)
+        self.assertIn("_expr_soup: ($)", gg.STANDIN_RULES_TEXT)
+        # `_expr_soup` must stay out of `_expr_construction` to prevent GLR
+        # soup explosions inside the recursive expression tiers.
+        after_primary = gg.STANDIN_RULES_TEXT.split("_expr_primary: ($)", 1)[1]
+        self.assertNotIn("$._expr_soup", after_primary)
 
     def test_construction_rows_carry_dynamic_edge(self) -> None:
         """typed_constructor/json_literal/finge_expr emit prec.dynamic(1, …)
@@ -420,7 +427,7 @@ class CommittedOutputParityTests(unittest.TestCase):
         for row in self.rows:
             if row.id not in gg.LOWERED_RULE_IDS:
                 continue
-            if row.id in self.ctx.nullable_rows:
+            if row.id in self.ctx.inlined_rows:
                 self.assertNotIn(f"        {row.id}: ($)", self.committed)
                 continue
             block = gg.lower_rule_block(row, self.ctx)
@@ -430,7 +437,7 @@ class CommittedOutputParityTests(unittest.TestCase):
                 f"committed grammar.js drifted for {row.id}",
             )
             checked += 1
-        self.assertEqual(checked, len(gg.LOWERED_RULE_IDS) - len(self.ctx.nullable_rows))
+        self.assertEqual(checked, len(gg.LOWERED_RULE_IDS) - len(self.ctx.inlined_rows))
 
     def test_regenerating_the_whole_file_is_byte_identical(self) -> None:
         from radix_vocab import load_grammar_rows, resolve_source_root
@@ -595,6 +602,227 @@ class RecordSliceMutationTests(unittest.TestCase):
         dropped = gg.lower_rule_block(make_row("field_init", dropped_text, list(field_init.keywords)), self.ctx)
         self.assertNotIn('\\u21a4', dropped)
         self.assertIn('\\u21a4', original)
+
+
+class ExpressionSliceMutationTests(unittest.TestCase):
+    """The issue #11 done-when: mechanical precedence-ladder lowering from the
+    pinned `grammar.jsonl` expression chain, mutation sensitivity for operators
+    and tier ordering, and token-collapsing invariants."""
+
+    GRAMMAR_JS = Path(__file__).resolve().parent.parent / "grammar.js"
+
+    def setUp(self) -> None:
+        pin = Path(__file__).resolve().parent.parent / ".faber-pin"
+        jsonl = None
+        for sha_dir in sorted(pin.glob("*")):
+            candidate = sha_dir / "grammar" / "sources" / "grammar.jsonl"
+            if candidate.is_file():
+                jsonl = candidate
+        if jsonl is None:
+            self.skipTest("pin cache unavailable (.faber-pin)")
+        self.rows = {row.id: row for row in parse_grammar_jsonl(jsonl.read_text(encoding="utf-8"))}
+        from radix_vocab import load_vocabulary, resolve_source_root
+
+        source = resolve_source_root(None)
+        self.vocab = load_vocabulary(source)
+        self.pack_keywords = {
+            locale: gg.read_pack_tables(source / "locale" / locale / "pack.toml")["keywords"]
+            for locale in gg.HIGHLIGHT_LOCALES
+        }
+        self.ctx = gg.LoweringContext(list(self.rows.values()), self.vocab, self.pack_keywords)
+
+    def test_ladder_precedence_and_associativity_derived_from_pinned_rows(self) -> None:
+        ladder = self.ctx.expression_ladder()
+        self.assertEqual(ladder.tiers[0], "assignment")
+        self.assertEqual(ladder.tiers[-1], "unary_expr")
+        self.assertEqual(len(ladder.tiers), 17)
+        # Precedence strictly increases from assignment through unary_expr.
+        self.assertLess(ladder.precedence["assignment"], ladder.precedence["ternary"])
+        self.assertLess(ladder.precedence["aut_expr"], ladder.precedence["et_expr"])
+        self.assertLess(ladder.precedence["et_expr"], ladder.precedence["equality"])
+        self.assertLess(ladder.precedence["equality"], ladder.precedence["comparison"])
+        self.assertLess(ladder.precedence["bitwise_or_expr"], ladder.precedence["bitwise_xor_expr"])
+        self.assertLess(ladder.precedence["bitwise_xor_expr"], ladder.precedence["bitwise_and_expr"])
+        self.assertLess(ladder.precedence["comparison"], ladder.precedence["additive_expr"])
+        self.assertLess(ladder.precedence["additive_expr"], ladder.precedence["multiplicative_expr"])
+        self.assertLess(ladder.precedence["multiplicative_expr"], ladder.precedence["unary_expr"])
+        # Associativity is derived from right-recursion on the tier's own id.
+        self.assertEqual(ladder.associativity["assignment"], "right")
+        self.assertEqual(ladder.associativity["ternary"], "right")
+        self.assertEqual(ladder.associativity["unary_expr"], "right")
+        self.assertEqual(ladder.associativity["additive_expr"], "left")
+        self.assertEqual(ladder.associativity["multiplicative_expr"], "left")
+        self.assertEqual(ladder.associativity["comparison"], "left")
+
+    def test_emitted_rules_use_prec_left_and_prec_right(self) -> None:
+        committed = self.GRAMMAR_JS.read_text(encoding="utf-8")
+        self.assertIn("prec.left(", committed)
+        self.assertIn("prec.right(", committed)
+        add_block = gg.lower_rule_block(self.rows["additive_expr"], self.ctx)
+        mul_block = gg.lower_rule_block(self.rows["multiplicative_expr"], self.ctx)
+        assign_block = gg.lower_rule_block(self.rows["assignment"], self.ctx)
+        unary_block = gg.lower_rule_block(self.rows["unary_expr"], self.ctx)
+        self.assertIn("prec.left(", add_block)
+        self.assertIn("prec.left(", mul_block)
+        self.assertIn("prec.right(", assign_block)
+        self.assertIn("prec.right(", unary_block)
+        for block in (add_block, mul_block, assign_block, unary_block):
+            self.assertIn(block, committed)
+
+    def test_mutated_operator_and_tail_change_generated_rules(self) -> None:
+        # Mutation 1: drop `⊔` from additive_expr -> emitted additive_expr loses \u2294.
+        add_row = self.rows["additive_expr"]
+        orig_add = gg.lower_rule_block(add_row, self.ctx)
+        self.assertIn("\\u2294", orig_add)
+        mut_rows = dict(self.rows)
+        mut_rows["additive_expr"] = make_row(
+            "additive_expr",
+            add_row.rhs.replace(" | '⊔'", ""),
+            list(add_row.keywords),
+        )
+        mut_ctx = gg.LoweringContext(list(mut_rows.values()), self.vocab, self.pack_keywords)
+        changed_add = gg.lower_rule_block(mut_rows["additive_expr"], mut_ctx)
+        self.assertNotIn("\\u2294", changed_add)
+        self.assertNotEqual(orig_add, changed_add)
+
+        # Mutation 2: drop `≉` from inlined `equality_tail` -> emitted `equality` loses \u2249.
+        eq_orig = gg.lower_rule_block(self.rows["equality"], self.ctx)
+        self.assertIn("\\u2249", eq_orig)
+        tail_row = self.rows["equality_tail"]
+        mut_rows2 = dict(self.rows)
+        mut_rows2["equality_tail"] = make_row(
+            "equality_tail",
+            tail_row.rhs.replace(" | '≉'", ""),
+            list(tail_row.keywords),
+        )
+        mut_ctx2 = gg.LoweringContext(list(mut_rows2.values()), self.vocab, self.pack_keywords)
+        eq_changed = gg.lower_rule_block(mut_rows2["equality"], mut_ctx2)
+        self.assertNotIn("\\u2249", eq_changed)
+        self.assertNotEqual(eq_orig, eq_changed)
+
+    def test_swapping_upstream_tiers_swaps_emitted_precedence(self) -> None:
+        """Precedence integers are derived mechanically from the upstream chain:
+        swapping `additive_expr` and `multiplicative_expr` in a copy of the rows
+        swaps their emitted `prec.left(...)` numbers."""
+        mut_rows = dict(self.rows)
+        mut_rows["range_expr"] = make_row("range_expr", "multiplicative_expr range_tail?")
+        mut_rows["multiplicative_expr"] = make_row(
+            "multiplicative_expr",
+            "additive_expr (('*' | '/' | '÷') additive_expr)*",
+        )
+        mut_rows["additive_expr"] = make_row(
+            "additive_expr",
+            "vel_expr (('+' | '-') vel_expr)*",
+        )
+        mut_ctx = gg.LoweringContext(list(mut_rows.values()), self.vocab, self.pack_keywords)
+        orig_ladder = self.ctx.expression_ladder()
+        mut_ladder = mut_ctx.expression_ladder()
+        self.assertLess(
+            orig_ladder.precedence["additive_expr"],
+            orig_ladder.precedence["multiplicative_expr"],
+        )
+        self.assertGreater(
+            mut_ladder.precedence["additive_expr"],
+            mut_ladder.precedence["multiplicative_expr"],
+        )
+
+
+class ExpressionGroupingAndPrecedenceTests(unittest.TestCase):
+    """End-to-end parse-tree assertions for #11 grouping, precedence, and
+    associativity using the compiled tree-sitter parser."""
+
+    REPO_ROOT = Path(__file__).resolve().parent.parent
+
+    @classmethod
+    def _parse_expr_shape(cls, expr_source: str) -> str:
+        """Parse `const int v = <expr_source>` and return the compact S-expr
+        tree of named expression/operator structure under `(expression ...)`."""
+        from check_highlight_contract import run_tree_sitter_xml
+
+        source = f"const int v = {expr_source}\n"
+        root = run_tree_sitter_xml(cls.REPO_ROOT, source)
+        expr = next((el for el in root.iter("expression")), None)
+        if expr is None:
+            raise AssertionError(f"no expression node parsed for {expr_source!r}")
+
+        def fmt(el) -> str:
+            kids = [fmt(c) for c in el]
+            if not kids:
+                return el.tag
+            return f"({el.tag} {' '.join(kids)})"
+
+        return fmt(expr)
+
+    def test_multiplicative_binds_tighter_than_additive(self) -> None:
+        shape = self._parse_expr_shape("1 + 2 * 3")
+        self.assertEqual(
+            shape,
+            "(expression (additive_expr number operator (multiplicative_expr number operator number)))",
+        )
+
+    def test_grouping_overrides_precedence(self) -> None:
+        shape = self._parse_expr_shape("(1 + 2) * 3")
+        self.assertEqual(
+            shape,
+            "(expression (multiplicative_expr (grouped_expr punctuation (additive_expr number operator number) punctuation) operator number))",
+        )
+
+    def test_additive_is_left_associative(self) -> None:
+        shape = self._parse_expr_shape("10 - 3 - 2")
+        self.assertEqual(
+            shape,
+            "(expression (additive_expr (additive_expr number operator number) operator number))",
+        )
+
+    def test_unary_binds_tighter_than_multiplicative(self) -> None:
+        shape = self._parse_expr_shape("-2 * 3")
+        self.assertEqual(
+            shape,
+            "(expression (multiplicative_expr (unary_expr operator number) operator number))",
+        )
+
+    def test_comparison_and_logical_precedence(self) -> None:
+        shape = self._parse_expr_shape("a + 1 ≺ b * 2 and c ≡ 0 or d ≢ 1")
+        self.assertEqual(
+            shape,
+            "(expression (aut_expr "
+            "(et_expr "
+            "(comparison (additive_expr identifier operator number) operator (multiplicative_expr identifier operator number)) "
+            "keyword_other "
+            "(equality identifier operator number)) "
+            "keyword_other "
+            "(equality identifier operator number)))",
+        )
+
+    def test_bitwise_precedence_and_over_xor_over_or(self) -> None:
+        shape = self._parse_expr_shape("1 ∨ 2 ⊻ 3 ∧ 4")
+        self.assertEqual(
+            shape,
+            "(expression (bitwise_or_expr number operator "
+            "(bitwise_xor_expr number operator "
+            "(bitwise_and_expr number operator number))))",
+        )
+
+    def test_assignment_and_ternary_are_right_associative(self) -> None:
+        assign_shape = self._parse_expr_shape("a ← b ← c")
+        self.assertEqual(
+            assign_shape,
+            "(expression (assignment identifier operator (assignment identifier operator identifier)))",
+        )
+        tern_shape = self._parse_expr_shape("a ✓ b ✗ c ✓ d ✗ e")
+        self.assertEqual(
+            tern_shape,
+            "(expression (ternary identifier operator identifier operator (ternary identifier operator identifier operator identifier)))",
+        )
+
+    def test_rounding_and_nested_grouping(self) -> None:
+        shape = self._parse_expr_shape("⌊(a + b) * 2⌋")
+        self.assertEqual(
+            shape,
+            "(expression (rounding_expr operator "
+            "(multiplicative_expr (grouped_expr punctuation (additive_expr identifier operator identifier) punctuation) operator number) "
+            "operator))",
+        )
 
 
 if __name__ == "__main__":
